@@ -442,6 +442,37 @@ final class SignupsTest extends WP_UnitTestCase {
 		}
 	}
 
+	public function test_getresponse_does_not_retry_delivery_when_conflict_lookup_fails(): void {
+		$form   = $this->form( 'getresponse', 'fixture-list', array( 'api_key' => 'fixture' ) );
+		$token  = '';
+		$reads  = 0;
+		$writes = 0;
+		$mail = static function ( $pre, $args ) use ( &$token ) {
+			preg_match( '/[?&]key=([a-f0-9]{64})/', $args['message'], $match );
+			$token = $match[1];
+			return true;
+		};
+		$http = static function ( $pre, $args ) use ( &$reads, &$writes ) {
+			if ( 'GET' === $args['method'] ) {
+				return self::response( 1 === ++$reads ? 200 : 503, array() );
+			}
+			++$writes;
+			return self::response( 409, array() );
+		};
+		add_filter( 'pre_wp_mail', $mail, 10, 2 );
+		add_filter( 'pre_http_request', $http, 20, 2 );
+		try {
+			Submit::run( self::submission( $form, 'getresponse-conflict@example.test' ) );
+			$this->assertSame( 'unverified', Confirmation::accept( $token )['state'] );
+			Confirmation::check_due();
+			$this->assertSame( 2, $reads );
+			$this->assertSame( 1, $writes );
+		} finally {
+			remove_filter( 'pre_wp_mail', $mail );
+			remove_filter( 'pre_http_request', $http, 20 );
+		}
+	}
+
 	public function test_sendy_and_activecampaign_require_verified_list_membership(): void {
 		$registry = Connections::providers();
 		$credentials = array( 'base_url' => 'https://mailer.example.test/sendy', 'api_key' => 'fixture' );

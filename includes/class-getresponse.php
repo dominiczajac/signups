@@ -91,6 +91,10 @@ final class Getresponse implements Membership_Provider {
 		$code = $this->call( $creds, '/contacts', 'POST', $body )[0];
 		if ( 409 === $code ) {
 			$membership = $this->membership( $creds, $subscriber, $target );
+			if ( 'retryable_error' === $membership->status ) {
+				// This lookup follows a write. A temporary read error must not replay delivery.
+				return new Result( $membership->status, $membership->code );
+			}
 			return 'unlisted' === $membership->status ? Result::http( $code ) : $membership;
 		}
 		$result = Result::http( $code );
