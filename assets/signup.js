@@ -199,4 +199,12 @@
         if (form.dataset.complete && !awaitingSiteConfirmation) markSubscriber(id);
     }
     document.querySelectorAll('form.tickloom-signup').forEach(init);
+    const confirmed = document.querySelector('[data-tickloom-confirmed-form]');
+    if (confirmed) {
+        markSubscriber(Number(confirmed.dataset.tickloomConfirmedForm));
+        if (confirmed.dataset.redirectTo) {
+            const destination = new URL(confirmed.dataset.redirectTo, location.href);
+            if (destination.origin === location.origin) location.replace(destination.href);
+        }
+    }
 })();

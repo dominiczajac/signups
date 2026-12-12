@@ -58,14 +58,14 @@ final class Getresponse implements Membership_Provider {
 
 	/** Read membership in the exact list, including after an asynchronous import. */
 	public function membership( array $creds, Subscriber $subscriber, Target $target ): Result {
-		$filters             = array(
+		$filters                           = array(
 			'query[email]'      => $subscriber->email,
 			'query[campaignId]' => $target->list_id,
 			'perPage'           => 10,
 		);
-		list( $code, $rows ) = $this->call( $creds, '/contacts?' . http_build_query( $filters ) );
+		list( $code, $rows, $retry_after ) = $this->call( $creds, '/contacts?' . http_build_query( $filters ) );
 		if ( 200 !== $code ) {
-			return Result::http( $code );
+			return Result::http( $code, true, $retry_after );
 		}
 		foreach ( $rows as $row ) {
 			if ( ( $row['campaign']['campaignId'] ?? '' ) === $target->list_id

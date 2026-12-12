@@ -36,7 +36,7 @@ final class Mailchimp implements Provider {
 		$key  = $creds['api_key'] ?? '';
 		$base = self::base( $key );
 		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP Basic authentication requires this encoding.
-		return $base ? Http_Client::request( $base . $path, $method, array( 'Authorization' => 'Basic ' . base64_encode( 'tickloom:' . $key ) ), $body ) : array( 401, array() );
+		return $base ? Http_Client::request( $base . $path, $method, array( 'Authorization' => 'Basic ' . base64_encode( 'tickloom:' . $key ) ), $body ) : array( 401, array(), 0 );
 	}
 
 	public function test( array $creds ): Result {
@@ -49,8 +49,8 @@ final class Mailchimp implements Provider {
 	}
 
 	public function subscribe( array $creds, Subscriber $subscriber, Target $target ): Result {
-		$path                   = '/lists/' . rawurlencode( $target->list_id ) . '/members/' . md5( strtolower( $subscriber->email ) );
-		list( $found, $member ) = $this->call( $creds, $path );
+		$path                                 = '/lists/' . rawurlencode( $target->list_id ) . '/members/' . md5( strtolower( $subscriber->email ) );
+		list( $found, $member, $retry_after ) = $this->call( $creds, $path );
 		if ( 200 === $found ) {
 			$existing = $member['status'] ?? '';
 			if ( 'subscribed' === $existing || 'pending' === $existing ) {
@@ -59,7 +59,7 @@ final class Mailchimp implements Provider {
 			return new Result( 'permanent_error', 'suppressed_contact' );
 		}
 		if ( 404 !== $found ) {
-			return Result::http( $found );
+			return Result::http( $found, true, $retry_after );
 		}
 		$body = array(
 			'email_address' => $subscriber->email,

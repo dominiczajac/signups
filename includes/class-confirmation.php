@@ -120,21 +120,26 @@ final class Confirmation {
 			if ( ! $delivery ) {
 				self::finish( $id, 'sending', 'cancelled', 'confirmation_form_changed' );
 			} else {
-				self::deliver( $id, $delivery );
+				self::deliver( $row, $delivery );
 			}
 		}
 		return Confirmation_Store::by_token( $token );
 	}
 
-	private static function deliver( int $id, array $delivery ): void {
+	private static function deliver( array $row, array $delivery ): void {
+		$id = (int) $row['log_id'];
 		list( $provider, $creds, $subscriber, $target ) = $delivery;
 		try {
 			$result = $provider->subscribe( $creds, $subscriber, $target );
 		} catch ( \Throwable $exception ) {
 			$result = new Result( 'retryable_error', 'delivery_error' );
 		}
+		if ( 'retryable_error' === $result->status && $result->before_delivery ) {
+			self::defer( $row, 'sending', 'retry_delivery', (int) $row['checks'], $result->retry_after );
+			return;
+		}
 		if ( $provider instanceof Membership_Provider && 'awaiting_membership' === $result->code && 'pending_confirmation' === $result->status ) {
-			self::wait_for_membership( $id, 'sending', 0 );
+			self::defer( $row, 'sending', 'waiting_provider', 0 );
 			return;
 		}
 		$state = match ( $result->status ) {
@@ -146,14 +151,24 @@ final class Confirmation {
 		self::finish( $id, 'sending', $state, $result->code );
 	}
 
-	/** Read membership, never repeat an acknowledged import. */
+	/** Retry failed lookups and read membership after an acknowledged import. */
 	public static function check_due(): void {
 		foreach ( Confirmation_Store::due() as $row ) {
-			$id = (int) $row['log_id'];
-			if ( ! Confirmation_Store::transition( $id, 'waiting_provider', 'checking' ) ) {
+			$id             = (int) $row['log_id'];
+			$retry_delivery = 'retry_delivery' === $row['state'];
+			$claimed        = $retry_delivery ? 'sending' : 'checking';
+			if ( ! Confirmation_Store::transition( $id, $row['state'], $claimed, array(), (int) $row['checks'] ) ) {
 				continue;
 			}
 			$delivery = self::delivery( $row );
+			if ( $retry_delivery ) {
+				if ( $delivery ) {
+					self::deliver( $row, $delivery );
+				} else {
+					self::finish( $id, 'sending', 'cancelled', 'confirmation_form_changed' );
+				}
+				continue;
+			}
 			if ( ! $delivery || ! ( $delivery[0] instanceof Membership_Provider ) ) {
 				self::finish( $id, 'checking', 'unverified', 'membership_unavailable' );
 				continue;
@@ -169,24 +184,31 @@ final class Confirmation {
 			} elseif ( 'permanent_error' === $result->status ) {
 				self::finish( $id, 'checking', 'unverified', $result->code );
 			} else {
-				self::wait_for_membership( $id, 'checking', (int) $row['checks'] + 1 );
+				self::defer( $row, 'checking', 'waiting_provider', (int) $row['checks'], $result->retry_after );
 			}
 		}
 		self::schedule();
 	}
 
-	private static function wait_for_membership( int $id, string $from, int $checks ): void {
-		if ( ! isset( self::BACKOFF[ $checks ] ) ) {
-			self::finish( $id, $from, 'unverified', 'membership_unavailable' );
+	/** Enqueue a known-safe retry or an exact membership read-back. */
+	private static function defer( array $row, string $from, string $to, int $checks, int $retry_after = 0 ): void {
+		$id   = (int) $row['log_id'];
+		$next = isset( self::BACKOFF[ $checks ] ) ? time() + max( self::BACKOFF[ $checks ], $retry_after ) : 0;
+		if ( ! $next || $next >= strtotime( $row['expires_at'] . ' UTC' ) ) {
+			if ( 'retry_delivery' === $to ) {
+				self::finish( $id, $from, 'cancelled', 'delivery_preflight_unavailable' );
+			} else {
+				self::finish( $id, $from, 'unverified', 'membership_unavailable' );
+			}
 			return;
 		}
 		Confirmation_Store::transition(
 			$id,
 			$from,
-			'waiting_provider',
+			$to,
 			array(
-				'checks'     => $checks,
-				'next_check' => gmdate( 'Y-m-d H:i:s', time() + self::BACKOFF[ $checks ] ),
+				'checks'     => $checks + 1,
+				'next_check' => gmdate( 'Y-m-d H:i:s', $next ),
 			)
 		);
 		self::schedule();
@@ -256,10 +278,11 @@ final class Confirmation {
 			status_header( 405 );
 			exit;
 		}
-		$row     = 'post' === $method ? self::accept( $token ) : Confirmation_Store::by_token( $token );
-		$message = __( 'This signup link is unavailable or has expired.', 'tickloom-signups' );
-		$retry   = false;
-		$action  = array( 'type' => 'message' );
+		$row             = 'post' === $method ? self::accept( $token ) : Confirmation_Store::by_token( $token );
+		$message         = __( 'This signup link is unavailable or has expired.', 'tickloom-signups' );
+		$retry           = false;
+		$action          = array( 'type' => 'message' );
+		$subscriber_form = 0;
 		if ( $row && 'get' === $method ) {
 			$message = __( 'Continue to confirm your signup or view the result.', 'tickloom-signups' );
 			$retry   = true;
@@ -267,13 +290,18 @@ final class Confirmation {
 			$entry  = Storage::entry( (int) $row['log_id'] );
 			$config = Forms::published( (int) ( $entry['form_id'] ?? 0 ) );
 			if ( 'confirmed' === ( $entry['status'] ?? '' ) && $config && Form_Config::revision( $config ) === $row['revision'] ) {
-				$reply   = Submit::success( $config, false );
-				$message = $reply['message'];
-				$action  = $reply['action'];
+				$reply           = Submit::success( $config, false );
+				$message         = $reply['message'];
+				$action          = $reply['action'];
+				$subscriber_form = (int) $entry['form_id'];
 			}
 		} elseif ( 'existing' === ( $row['state'] ?? '' ) ) {
 			$message = __( 'Your email has been verified.', 'tickloom-signups' );
-		} elseif ( in_array( $row['state'] ?? '', array( 'waiting_provider', 'checking', 'sending' ), true ) ) {
+			$entry   = Storage::entry( (int) $row['log_id'] );
+			if ( 'already_subscribed' === ( $entry['status'] ?? '' ) ) {
+				$subscriber_form = (int) $entry['form_id'];
+			}
+		} elseif ( in_array( $row['state'] ?? '', array( 'waiting_provider', 'retry_delivery', 'checking', 'sending' ), true ) ) {
 			$message = __( 'Your email is verified. Return to this link to check your signup after the email service completes it.', 'tickloom-signups' );
 			$retry   = true;
 		} elseif ( 'unverified' === ( $row['state'] ?? '' ) ) {
@@ -281,10 +309,8 @@ final class Confirmation {
 		} elseif ( 'cancelled' === ( $row['state'] ?? '' ) ) {
 			$message = __( 'This signup form has changed. Open the original page and submit the current form.', 'tickloom-signups' );
 		}
-		if ( 'redirect' === $action['type'] && wp_safe_redirect( $action['url'], 303 ) ) {
-			exit;
-		}
-		$title = __( 'Confirm your signup', 'tickloom-signups' );
+		$destination = 'redirect' === $action['type'] ? Settings::same_site( $action['url'] ?? '' ) : '';
+		$title       = __( 'Confirm your signup', 'tickloom-signups' );
 		?>
 		<!doctype html>
 		<html <?php language_attributes(); ?>>
@@ -292,9 +318,15 @@ final class Confirmation {
 			<meta charset="utf-8">
 			<meta name="viewport" content="width=device-width, initial-scale=1">
 			<title><?php echo esc_html( $title ); ?></title>
+			<?php if ( '' !== $destination ) : ?>
+				<noscript><meta http-equiv="refresh" content="<?php echo esc_attr( '0;url=' . $destination ); ?>"></noscript>
+			<?php endif; ?>
 		</head>
 		<body>
-		<main>
+		<main <?php if ( $subscriber_form ) : ?>
+			data-tickloom-confirmed-form="<?php echo esc_attr( (string) $subscriber_form ); ?>"
+			data-redirect-to="<?php echo esc_url( $destination ); ?>"
+		<?php endif; ?>>
 			<h1><?php echo esc_html( $title ); ?></h1>
 			<p role="status"><?php echo esc_html( $message ); ?></p>
 			<?php if ( $retry ) : ?>
@@ -307,8 +339,15 @@ final class Confirmation {
 				<p><code><?php echo esc_html( $action['coupon'] ); ?></code></p>
 			<?php elseif ( 'download' === $action['type'] ) : ?>
 				<p><a href="<?php echo esc_url( $action['url'] ); ?>"><?php esc_html_e( 'Download your file', 'tickloom-signups' ); ?></a></p>
+			<?php elseif ( '' !== $destination ) : ?>
+				<p><a href="<?php echo esc_url( $destination ); ?>"><?php esc_html_e( 'Continue', 'tickloom-signups' ); ?></a></p>
 			<?php endif; ?>
 		</main>
+		<?php
+		if ( $subscriber_form ) {
+			wp_print_scripts( array( SLUG ) );
+		}
+		?>
 		</body>
 		</html>
 		<?php

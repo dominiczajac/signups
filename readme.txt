@@ -79,7 +79,7 @@ Long-term email storage is off by default. The log records a keyed email hash, U
 
 = How does confirmation before delivery work? =
 
-Enable **Confirm by email before delivery** in the form. WordPress sends a transactional confirmation message using the site's mail configuration. The recipient opens the link and uses the confirmation button. The success action is available after the provider reports new membership. The confirmation link also lets the recipient check the status of an import. Keep admin-post.php and the REST routes out of caches, and ensure WordPress can send email and run scheduled jobs. This mode reports confirmed signups in the local log.
+Enable **Confirm by email before delivery** in the form. WordPress sends a transactional confirmation message using the site's mail configuration. The recipient opens the link and uses the confirmation button. The success action is available after the provider reports new membership. In that browser, compatible Tickloom campaigns can then honor their hide-for-subscribers setting. The link also lets the recipient check the status of an import. The plugin retries temporary membership lookup errors that occur before any delivery attempt. Keep admin-post.php and the REST routes out of caches, and ensure WordPress can send email and run scheduled jobs. This mode reports confirmed signups in the local log.
 
 = What happens if I change the WordPress authentication keys? =
 

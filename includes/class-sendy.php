@@ -33,10 +33,10 @@ final class Sendy implements Membership_Provider {
 	private function call( array $creds, string $path, array $fields = array() ): array {
 		$base = Http_Client::https_base( $creds['base_url'] ?? '' );
 		if ( '' === $base ) {
-			return array( 400, '' );
+			return array( 400, '', 0 );
 		}
-		list( $code, $body ) = Http_Client::form( $base . $path, array( 'api_key' => $creds['api_key'] ) + $fields );
-		return array( $code, trim( $body ) );
+		list( $code, $body, $retry_after ) = Http_Client::form( $base . $path, array( 'api_key' => $creds['api_key'] ) + $fields );
+		return array( $code, trim( $body ), $retry_after );
 	}
 
 	public function test( array $creds ): Result {
@@ -61,7 +61,7 @@ final class Sendy implements Membership_Provider {
 
 	/** Read the real list status. A successful subscribe response can precede opt-in. */
 	public function membership( array $creds, Subscriber $subscriber, Target $target ): Result {
-		list( $code, $body ) = $this->call(
+		list( $code, $body, $retry_after ) = $this->call(
 			$creds,
 			'/api/subscribers/subscription-status.php',
 			array(
@@ -69,7 +69,7 @@ final class Sendy implements Membership_Provider {
 				'list_id' => $target->list_id,
 			)
 		);
-		$result              = Result::http( $code );
+		$result                            = Result::http( $code, true, $retry_after );
 		if ( ! $result->accepted() ) {
 			return $result;
 		}

@@ -206,6 +206,51 @@ final class SignupsTest extends WP_UnitTestCase {
 		}
 	}
 
+	public function test_preflight_failure_retries_without_repeating_an_uncertain_write(): void {
+		global $wpdb;
+		$form = $this->form( 'mailchimp', 'retry-audience', array( 'api_key' => 'fixture-us20' ) );
+		$token = '';
+		$lookups = 0;
+		$writes = 0;
+		$fail_write = false;
+		$mail = static function ( $pre, $args ) use ( &$token ) {
+			preg_match( '/[?&]key=([a-f0-9]{64})/', $args['message'], $match );
+			$token = $match[1];
+			return true;
+		};
+		$http = static function ( $pre, $args ) use ( &$lookups, &$writes, &$fail_write ) {
+			if ( 'GET' === $args['method'] ) {
+				if ( 1 === ++$lookups ) {
+					return array_replace( self::response( 429, array() ), array( 'headers' => array( 'retry-after' => '180' ) ) );
+				}
+				return self::response( 404, array() );
+			}
+			++$writes;
+			return $fail_write ? self::response( 503, array() ) : self::response( 200, array( 'status' => 'subscribed' ) );
+		};
+		add_filter( 'pre_wp_mail', $mail, 10, 2 );
+		add_filter( 'pre_http_request', $http, 20, 2 );
+		try {
+			Submit::run( self::submission( $form, 'retry-doi@example.test' ) );
+			$row = Confirmation::accept( $token );
+			$this->assertSame( 'retry_delivery', $row['state'] );
+			$this->assertGreaterThanOrEqual( time() + 175, strtotime( $row['next_check'] . ' UTC' ) );
+			$this->assertSame( 0, $writes );
+			$wpdb->update( Confirmation_Store::table(), array( 'next_check' => gmdate( 'Y-m-d H:i:s', time() - 1 ) ), array( 'log_id' => (int) $row['log_id'] ) );
+			Confirmation::check_due();
+			$this->assertSame( 'confirmed', Confirmation_Store::by_token( $token )['state'] );
+			$this->assertSame( 1, $writes );
+			$fail_write = true;
+			Submit::run( self::submission( $form, 'uncertain-doi@example.test' ) );
+			$this->assertSame( 'unverified', Confirmation::accept( $token )['state'] );
+			Confirmation::check_due();
+			$this->assertSame( 2, $writes, 'A response error after a write is never silently replayed.' );
+		} finally {
+			remove_filter( 'pre_wp_mail', $mail );
+			remove_filter( 'pre_http_request', $http, 20 );
+		}
+	}
+
 	public function test_sendy_and_activecampaign_require_verified_list_membership(): void {
 		$registry = Connections::providers();
 		$credentials = array( 'base_url' => 'https://mailer.example.test/sendy', 'api_key' => 'fixture' );

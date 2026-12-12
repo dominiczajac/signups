@@ -20,9 +20,9 @@ final class Http_Client {
 			$headers['Content-Type'] = 'application/json';
 			$body                    = $encoded ?? (string) wp_json_encode( $payload );
 		}
-		list( $code, $raw ) = self::exchange( $url, $method, $headers + array( 'Accept' => 'application/json' ), $body, $allow_private );
-		$data               = json_decode( $raw, true, 16 );
-		return array( $code, is_array( $data ) ? $data : array() );
+		list( $code, $raw, $retry_after ) = self::exchange( $url, $method, $headers + array( 'Accept' => 'application/json' ), $body, $allow_private );
+		$data                             = json_decode( $raw, true, 16 );
+		return array( $code, is_array( $data ) ? $data : array(), $retry_after );
 	}
 
 	/** Submit form fields to an API with text or JSON responses. */
@@ -69,9 +69,14 @@ final class Http_Client {
 		}
 		$response = $allow_private ? wp_remote_request( $url, $args ) : wp_safe_remote_request( $url, $args );
 		if ( is_wp_error( $response ) ) {
-			return array( 0, '' );
+			return array( 0, '', 0 );
 		}
-		return array( (int) wp_remote_retrieve_response_code( $response ), wp_remote_retrieve_body( $response ) );
+		$header = wp_remote_retrieve_header( $response, 'retry-after' );
+		$wait   = 0;
+		if ( is_string( $header ) && '' !== $header ) {
+			$wait = ctype_digit( $header ) ? (int) $header : max( 0, (int) strtotime( $header ) - time() );
+		}
+		return array( (int) wp_remote_retrieve_response_code( $response ), wp_remote_retrieve_body( $response ), min( 2 * DAY_IN_SECONDS, $wait ) );
 	}
 
 	/** Normalize a list response for the editor. */

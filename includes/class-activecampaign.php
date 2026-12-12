@@ -41,7 +41,7 @@ final class Activecampaign implements Provider {
 	private function call( array $creds, string $path, string $method = 'GET', ?array $payload = null ): array {
 		$base = self::base( $creds['base_url'] ?? '' );
 		return '' !== $base ? Http_Client::request( $base . $path, $method, array( 'Api-Token' => $creds['api_key'] ), $payload )
-			: array( 400, array() );
+			: array( 400, array(), 0 );
 	}
 
 	public function test( array $creds ): Result {
@@ -55,18 +55,18 @@ final class Activecampaign implements Provider {
 
 	/** Locate the exact address and inspect its membership of the selected list. */
 	private function find( array $creds, Subscriber $subscriber, Target $target ): array {
-		list( $code, $body ) = $this->call( $creds, '/contacts?email=' . rawurlencode( $subscriber->email ) . '&limit=10' );
+		list( $code, $body, $retry_after ) = $this->call( $creds, '/contacts?email=' . rawurlencode( $subscriber->email ) . '&limit=10' );
 		if ( 200 !== $code ) {
-			return array( 0, Result::http( $code ) );
+			return array( 0, Result::http( $code, true, $retry_after ) );
 		}
 		foreach ( (array) ( $body['contacts'] ?? array() ) as $contact ) {
 			$id = Form_Config::id( $contact['id'] ?? 0 );
 			if ( ! $id || 0 !== strcasecmp( (string) ( $contact['email'] ?? '' ), $subscriber->email ) ) {
 				continue;
 			}
-			list( $code, $links ) = $this->call( $creds, '/contacts/' . $id . '/contactLists' );
+			list( $code, $links, $retry_after ) = $this->call( $creds, '/contacts/' . $id . '/contactLists' );
 			if ( 200 !== $code ) {
-				return array( $id, Result::http( $code ) );
+				return array( $id, Result::http( $code, true, $retry_after ) );
 			}
 			foreach ( (array) ( $links['contactLists'] ?? array() ) as $link ) {
 				if ( (string) ( $link['list'] ?? '' ) === $target->list_id ) {

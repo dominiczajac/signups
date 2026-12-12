@@ -55,7 +55,7 @@ final class Confirmation_Store {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Allow replacement of an expired link or failed message.
 		$wpdb->query(
 			$wpdb->prepare(
-				"DELETE FROM %i WHERE destination=%s AND subject=%s AND (state IN ('mail_failed','cancelled') OR (state='awaiting_email' AND expires_at <= %s))",
+				"DELETE FROM %i WHERE destination=%s AND subject=%s AND (state IN ('mail_failed','cancelled') OR (state IN ('awaiting_email','retry_delivery') AND expires_at <= %s))",
 				$table,
 				$destination,
 				$subject,
@@ -102,16 +102,20 @@ final class Confirmation_Store {
 	}
 
 	/** Move one row from its expected state. A worker owns the row only on success. */
-	public static function transition( int $log_id, string $from, string $to, array $fields = array() ): bool {
+	public static function transition( int $log_id, string $from, string $to, array $fields = array(), ?int $checks = null ): bool {
 		global $wpdb;
+		$where = array(
+			'log_id' => $log_id,
+			'state'  => $from,
+		);
+		if ( null !== $checks ) {
+			$where['checks'] = $checks;
+		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Compare-and-set for a live confirmation or its read-back worker.
 		return 1 === $wpdb->update(
 			self::table(),
 			array( 'state' => $to ) + $fields,
-			array(
-				'log_id' => $log_id,
-				'state'  => $from,
-			)
+			$where
 		);
 	}
 
@@ -145,7 +149,7 @@ final class Confirmation_Store {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Each due row is claimed via compare-and-set.
 		return (array) $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM %i WHERE state='waiting_provider' AND next_check <= %s AND expires_at > %s ORDER BY next_check LIMIT 5",
+				"SELECT * FROM %i WHERE state IN ('waiting_provider','retry_delivery') AND next_check <= %s AND expires_at > %s ORDER BY next_check LIMIT 5",
 				self::table(),
 				$now,
 				$now
@@ -160,7 +164,7 @@ final class Confirmation_Store {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read the first outstanding check without surfacing payloads.
 		$next = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT MIN(next_check) FROM %i WHERE state='waiting_provider' AND expires_at > %s",
+				"SELECT MIN(next_check) FROM %i WHERE state IN ('waiting_provider','retry_delivery') AND expires_at > %s",
 				self::table(),
 				gmdate( 'Y-m-d H:i:s' )
 			)
@@ -190,7 +194,7 @@ final class Confirmation_Store {
 			)
 		);
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Expired invitations can be replaced by a later signup.
-		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE state='awaiting_email' AND expires_at <= %s", self::table(), $now ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE state IN ('awaiting_email','retry_delivery') AND expires_at <= %s", self::table(), $now ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Clear temporary addresses after their verification window.
 		$wpdb->query( $wpdb->prepare( "UPDATE %i SET payload=NULL, next_check=NULL, state='unverified' WHERE expires_at <= %s AND payload IS NOT NULL", self::table(), $now ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Align confirmed-enrollment key retention with submission retention.

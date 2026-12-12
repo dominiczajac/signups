@@ -41,12 +41,12 @@ final class Mailerlite implements Membership_Provider {
 
 	/** Check exact group membership when the account performs its own opt-in. */
 	public function membership( array $creds, Subscriber $subscriber, Target $target ): Result {
-		list( $code, $body ) = $this->call( $creds, '/subscribers/' . rawurlencode( $subscriber->email ) );
+		list( $code, $body, $retry_after ) = $this->call( $creds, '/subscribers/' . rawurlencode( $subscriber->email ) );
 		if ( 404 === $code ) {
 			return new Result( 'unlisted' );
 		}
 		if ( 200 !== $code ) {
-			return Result::http( $code );
+			return Result::http( $code, true, $retry_after );
 		}
 		$groups = array_map( 'strval', array_column( (array) ( $body['data']['groups'] ?? array() ), 'id' ) );
 		if ( ! in_array( $target->list_id, $groups, true ) ) {
@@ -60,7 +60,7 @@ final class Mailerlite implements Membership_Provider {
 	}
 
 	public function subscribe( array $creds, Subscriber $subscriber, Target $target ): Result {
-		list( $found, $member ) = $this->call( $creds, '/subscribers/' . rawurlencode( $subscriber->email ) );
+		list( $found, $member, $retry_after ) = $this->call( $creds, '/subscribers/' . rawurlencode( $subscriber->email ) );
 		if ( 200 === $found ) {
 			$existing = $member['data']['status'] ?? '';
 			$groups   = array_map( 'strval', array_column( (array) ( $member['data']['groups'] ?? array() ), 'id' ) );
@@ -71,7 +71,7 @@ final class Mailerlite implements Membership_Provider {
 				return new Result( 'unconfirmed' === $existing ? 'pending_confirmation' : 'already_subscribed' );
 			}
 		} elseif ( 404 !== $found ) {
-			return Result::http( $found );
+			return Result::http( $found, true, $retry_after );
 		}
 		$body = array(
 			'email'  => $subscriber->email,

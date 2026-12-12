@@ -100,7 +100,6 @@ def exercise(browser, base, fixture, wp, report, out, password, page_cache=False
     receipt = verify_script_context.new_page()
     receipt.goto(receipt_url, wait_until='domcontentloaded')
     assert receipt.evaluate("localStorage.getItem('tickloom.subscriber')") is None
-    verify_script_context.close()
     link = wp('option', 'get', 'tickloom_signups_test_confirmation_url')
     preview = verified.goto(link, wait_until='domcontentloaded')
     assert 'no-store' in preview.headers['cache-control']
@@ -108,10 +107,14 @@ def exercise(browser, base, fixture, wp, report, out, password, page_cache=False
     assert wp('option', 'get', 'tickloom_signups_test_verified_deliveries') == '0'
     verified.get_by_role('button', name='Continue').click()
     expect(verified.get_by_text('AFTER-DOI', exact=True)).to_be_visible()
-    verified.goto(link, wait_until='domcontentloaded')
-    verified.get_by_role('button', name='Continue').click()
+    receipt.goto(link, wait_until='domcontentloaded')
+    assert receipt.evaluate("localStorage.getItem('tickloom.subscriber')") is None
+    receipt.get_by_role('button', name='Continue').click()
+    expect(receipt.get_by_text('AFTER-DOI', exact=True)).to_be_visible()
+    receipt.wait_for_function("() => JSON.parse(localStorage.getItem('tickloom.subscriber'))?.forms.length === 1")
+    verify_script_context.close()
     assert wp('option', 'get', 'tickloom_signups_test_verified_deliveries') == '1'
-    report('SITE-DOI', 'The no-JS form and email-link GET withheld the offer and made no provider writes. Confirmation made one delivery and displayed the coupon. Reopening the link made no second delivery.')
+    report('SITE-DOI', 'The no-JS form and email-link GET withheld the offer and made no provider writes. Confirmation made one delivery and displayed the coupon. Revisiting the confirmation with JavaScript set the subscriber marker without a second delivery.')
 
     page.goto(base+'/wp-admin/admin.php?page=tickloom-signups&tab=log',wait_until='domcontentloaded')
     expect(page.get_by_role('heading',name='Submission log')).to_be_visible()
