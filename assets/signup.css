@@ -1,0 +1,19 @@
+.tickloom-signup { color: var(--tl-signup-text, #111); background: var(--tl-signup-bg, transparent); max-width: 100%; }
+.tickloom-signup *, .tickloom-signup { box-sizing: border-box; }
+.tickloom-signup__fields { display: flex; flex-direction: column; gap: .65rem; }
+.tickloom-signup--inline .tickloom-signup__fields { flex-direction: row; align-items: end; flex-wrap: wrap; }
+.tickloom-signup--inline .tickloom-signup__email { flex: 1 1 11rem; }
+.tickloom-signup--inline .tickloom-signup__name { flex: 1 1 8rem; }
+.tickloom-signup__email, .tickloom-signup__name { min-width: 0; }
+.tickloom-signup__email label, .tickloom-signup__name label { display: block; margin-block-end: .2rem; }
+.tickloom-signup input[type=email], .tickloom-signup input[type=text], .tickloom-signup__submit { border-radius: var(--tl-signup-radius, 6px); min-height: 2.5rem; font: inherit; }
+.tickloom-signup input[type=email], .tickloom-signup input[type=text] { padding: .35rem .65rem; width: 100%; border: 1px solid currentColor; }
+.tickloom-signup__submit { border: 1px solid transparent; padding: .35rem 1rem; color: #fff; background: var(--tl-signup-accent, #1a73e8); cursor: pointer; }
+.tickloom-signup__submit:disabled { opacity: .7; cursor: default; }
+.tickloom-signup__consent { display: flex; align-items: start; gap: .4rem; margin-block: .45rem; }
+.tickloom-signup__consent input { flex: 0 0 auto; margin-block: .28rem 0; }
+.tickloom-signup__status { min-height: 1.4em; overflow-wrap: anywhere; }
+.tickloom-signup__status p { margin: 0; }
+.tickloom-signup__status a, .tickloom-signup__status code { display: inline-block; margin-block-start: .25rem; }
+.tickloom-signup__trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tickloom-signup__challenge { min-height: 66px; margin-block: .4rem; }

@@ -1,0 +1,83 @@
+"""Browser acceptance for a disposable WordPress site with mocked provider HTTP."""
+
+import csv
+import gzip
+import io
+import json
+
+from playwright.sync_api import expect
+
+
+def exercise(browser, base, fixture, wp, report, out, password):
+    def context(**kwargs):
+        ctx = browser.new_context(ignore_https_errors=True, **kwargs)
+        ctx.route('**/*', lambda route: route.continue_() if route.request.url.startswith((base+'/', 'blob:', 'data:')) else route.abort())
+        return ctx
+
+    ac = context(viewport={'width': 1440, 'height': 850})
+    page = ac.new_page()
+    page.goto(base+'/wp-login.php', wait_until='domcontentloaded')
+    page.locator('#user_login').fill('lab-admin')
+    page.locator('#user_pass').fill(password)
+    with page.expect_navigation(wait_until='domcontentloaded'):
+        page.locator('#wp-submit').press('Enter')
+    editor = base + '/wp-admin/admin.php?page=tickloom-signups&tab=forms&edit=' + str(fixture['forms'][0])
+    page.goto(editor, wait_until='domcontentloaded')
+    expect(page.get_by_text('Live preview', exact=True)).to_be_visible()
+    expect(page.locator('[data-shortcode]')).to_have_value('[tickloom_signup id="'+str(fixture['forms'][0])+'"]')
+    page.locator('[data-preview]').screenshot(path=str(out/'signups-editor.png'))
+    report('ADMIN', 'The live WordPress editor shows the form preview and copyable shortcode.', 'signups-editor.png')
+
+    visitor = context()
+    front = visitor.new_page()
+    front.add_init_script("window.signupEvents=[]; document.addEventListener('tickloom:signup', e=>window.signupEvents.push(e.detail));")
+    captured = visitor.request.get(fixture['pages']['block']).text()
+    assert '<form class="tickloom-signup ' in captured and 'name="token"' not in captured
+    front.route(fixture['pages']['block'], lambda route: route.fulfill(status=200, content_type='text/html', body=captured))
+    front.goto(fixture['pages']['block'], wait_until='domcontentloaded')
+    form = front.locator('form.tickloom-signup')
+    with front.expect_response(lambda res:'/tickloom-signups/v1/token' in res.url) as reply:
+        form.get_by_label('Email', exact=True).fill('cached@example.test')
+    assert reply.value.ok and 'no-store' in reply.value.headers['cache-control']
+    form.get_by_label('First name', exact=True).fill('Test name')
+    form.get_by_role('checkbox').check()
+    with front.expect_response(lambda res:'/tickloom-signups/v1/submit' in res.url) as result:
+        form.get_by_role('button', name='Subscribe', exact=True).click()
+    assert result.value.ok and 'no-store' in result.value.headers['cache-control'], result.value.text()
+    expect(form.get_by_role('status').get_by_text('STUDIO20',exact=True)).to_be_visible()
+    assert front.evaluate('window.signupEvents[0].source.type') == 'block'
+    stored = front.evaluate("localStorage.getItem('tickloom.subscriber')")
+    assert 'cached@example.test' not in stored and json.loads(stored)['forms'] == [fixture['forms'][0]]
+    form.screenshot(path=str(out/'signups-form.png'))
+    report('CACHED-BLOCK', 'The same captured HTML fetched a fresh token, submitted via WordPress and showed the coupon. No email was stored in browser state.', 'signups-form.png')
+
+    without_js = context(java_script_enabled=False)
+    native = without_js.new_page()
+    native.goto(fixture['pages']['shortcode'], wait_until='domcontentloaded')
+    native.get_by_label('Email',exact=True).fill('fallback@example.test')
+    native.get_by_role('checkbox').check()
+    native.get_by_role('button',name='Subscribe',exact=True).click()
+    expect(native.locator('.tickloom-signup__status').get_by_text('STUDIO20',exact=True)).to_be_visible()
+    count = json.loads(wp('option','get','tickloom_signups_test_deliveries','--format=json'))
+    assert count['requests']==2 and count['source']['type']=='shortcode'
+    assert len(count['consents'])==1 and count['consents'][0]['version_id']>0
+    report('NO-JS', 'A real browser with JavaScript disabled submitted the same form pipeline and displayed a signed success notice.')
+
+    page.goto(base+'/wp-admin/admin.php?page=tickloom-signups&tab=log',wait_until='domcontentloaded')
+    expect(page.get_by_role('heading',name='Submission log')).to_be_visible()
+    expect(page.get_by_role('cell',name='Subscribed',exact=True)).to_have_count(2)
+    with page.expect_download() as downloaded:
+        page.get_by_role('button',name='Export CSV',exact=True).click()
+    exported = downloaded.value.path().read_text()
+    rows=list(csv.DictReader(io.StringIO(exported)))
+    assert 'cached@example.test' not in exported and not any('email' in row for row in rows)
+    page.locator('table').screenshot(path=str(out/'signups-log.png'))
+    report('CSV', 'A logged-in administrator exported the filtered log without an email column while local storage was disabled.', 'signups-log.png')
+
+    plain = visitor.request.get(fixture['pages']['plain']).text()
+    assert '/tickloom-signups/assets/signup.js' not in plain
+    js = visitor.request.get(base+'/wp-content/plugins/tickloom-signups/assets/signup.js').body()
+    assert len(gzip.compress(js)) < 10000
+    report('FRONTEND-ASSETS', f'The form script is {len(gzip.compress(js))} gzip bytes and is absent on a page without a form.')
+    for ctx in (ac,visitor,without_js):
+        ctx.close()

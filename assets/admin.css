@@ -1,0 +1,23 @@
+.tickloom-signups-admin .nav-tab-wrapper { margin-block-end: 1.25rem; }
+.tickloom-signups-card { background: #fff; padding: 1rem; border: 1px solid #dcdcde; border-radius: 6px; margin-block-end: 1rem; }
+.tickloom-signups-card h2 { margin-block-start: 0; }
+.tickloom-signups-field { display: block; margin-block: .6rem; }
+.tickloom-signups-field span { display: block; font-weight: 600; margin-block-end: .25rem; }
+.tickloom-signups-field input, .tickloom-signups-field select, .tickloom-signups-field textarea { width: 100%; max-width: 100%; }
+.tickloom-signups-editor { display: grid; grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr); align-items: start; gap: 1rem; }
+.tickloom-signups-preview { position: sticky; top: 3rem; }
+.tickloom-signups-color, .tickloom-signups-filters, .tickloom-signups-list li { display: flex; align-items: end; flex-wrap: wrap; gap: .55rem; }
+.tickloom-signups-color .tickloom-signups-field { margin: 0; }
+.tickloom-signups-filters label { flex: 1 1 8rem; }
+.tickloom-signups-filters button { margin-block-end: .65rem; }
+.tickloom-signups-list li { align-items: center; padding: .5rem 0; border-top: 1px solid #dcdcde; }
+.tickloom-signups-list li form { margin-inline-start: auto; }
+.tickloom-signups-editor details { margin: .4rem 0; }
+.tickloom-signups-editor summary { cursor: pointer; }
+.tickloom-signups-admin [data-provider][hidden], .tickloom-signups-admin [data-preview-field][hidden] { display: none; }
+.tickloom-signups-preview [data-preview] { display: flex; flex-direction: column; gap: .55rem; padding: .7rem; color: var(--tickloom-admin-text, #111); background: var(--tickloom-admin-bg, transparent); }
+.tickloom-signups-preview [data-preview].is-inline { flex-direction: row; align-items: end; flex-wrap: wrap; }
+.tickloom-signups-preview label, .tickloom-signups-preview [data-preview-field] input { display: block; }
+.tickloom-signups-preview [data-preview-field] input { width: 100%; border-radius: var(--tickloom-admin-radius, 6px); }
+.tickloom-signups-preview [data-preview] button { color: #fff; background: var(--tickloom-admin-accent, #1a73e8); border-radius: var(--tickloom-admin-radius, 6px); }
+@media (max-width: 900px) { .tickloom-signups-editor { grid-template-columns: 1fr; } .tickloom-signups-preview { position: static; } }

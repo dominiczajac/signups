@@ -1,0 +1,45 @@
+name: Verify plugin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: sodium
+          tools: composer:v2
+      - name: Check PHP and browser scripts
+        run: |
+          composer install --no-interaction --prefer-dist
+          vendor/bin/phpcs --standard=WordPress-Extra tickloom-signups.php uninstall.php includes
+          find includes -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l tickloom-signups.php
+          php -l uninstall.php
+          for script in assets/*.js; do node --check "$script"; done
+      - name: Build and verify the repeatable installer
+        run: |
+          python3 scripts/build.py --extract
+          python3 scripts/build.py --output "$RUNNER_TEMP/tickloom-signups-rebuilt.zip"
+          cmp dist/tickloom-signups.zip "$RUNNER_TEMP/tickloom-signups-rebuilt.zip"
+      - name: WordPress Plugin Check
+        uses: WordPress/plugin-check-action@v1
+        with:
+          build-dir: dist/tickloom-signups
+          slug: tickloom-signups
+          strict: 'true'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tickloom-signups
+          path: |
+            dist/tickloom-signups.zip
+            dist/tickloom-signups.json
