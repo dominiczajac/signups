@@ -77,7 +77,7 @@ final class Frontend {
 		$success      = self::receipt( $id, $config );
 		$opts         = Settings::get();
 		$return       = is_singular() ? get_permalink( get_queried_object_id() ) : home_url( '/' );
-		$local_return = Settings::same_site( $return, true );
+		$local_return = Settings::same_site( $return );
 		$return       = '' !== $local_return ? $local_return : home_url( '/' );
 		$style        = $config['style'];
 		$background   = sanitize_hex_color( $style['bg'] );
@@ -128,15 +128,16 @@ final class Frontend {
 				<button type="submit" class="tickloom-signup__submit"><?php echo esc_html( $config['button_label'] ); ?></button>
 			</div>
 			<?php foreach ( $config['consents'] as $consent ) : ?>
+				<?php $consent_id = $element . '-consent-' . $consent['key']; ?>
 				<div class="tickloom-signup__consent">
 					<input type="checkbox" name="<?php echo esc_attr( 'consents[' . $consent['key'] . ']' ); ?>" value="1"
-						id="<?php echo esc_attr( $element . '-' . $consent['key'] ); ?>" aria-describedby="<?php echo esc_attr( $element . '-status' ); ?>"
+						id="<?php echo esc_attr( $consent_id ); ?>" aria-describedby="<?php echo esc_attr( $element . '-status' ); ?>"
 						<?php
 						if ( $consent['required'] ) {
 							echo 'required'; }
 						?>
 						>
-					<label for="<?php echo esc_attr( $element . '-' . $consent['key'] ); ?>">
+					<label for="<?php echo esc_attr( $consent_id ); ?>">
 						<?php echo Form_Config::consent_html( $consent['html'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Narrow consent allowlist is applied on every render. ?>
 					</label>
 				</div>

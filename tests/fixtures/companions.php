@@ -40,5 +40,24 @@ $bar = \Tickloom\PromoBars\Repository::save( 0, 0, 'Signup bar', 'publish', arra
 	'subscriber_controls' => '1',
 	'hide_for_subscribers' => '1',
 ) );
-echo wp_json_encode( array( 'popup' => array( 'id' => $popup, 'form' => $popup_form, 'page' => get_permalink( $popup_page ) ),
-	'bar' => array( 'id' => $bar, 'form' => $bar_form, 'page' => get_permalink( $bar_page ) ) ) );
+$redirect_page = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'signup-redirect', 'post_title' => 'Redirect signup fixture' ) );
+$destination = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'signup-thanks', 'post_title' => 'Signup completed' ) );
+$config['success']['type'] = 'redirect';
+$config['success']['redirect_url'] = get_permalink( $destination );
+$redirect_form = Forms::save( 0, 'Redirect signup', 'publish', $config );
+$redirect = \Tickloom\Popups\Repository::save( 0, 0, 'Redirect popup', 'publish', array(
+	'message_html' => '<h2>Get studio news</h2>',
+	'form_choice' => 'signups:' . $redirect_form,
+) );
+$legacy = \Tickloom\Popups\Repository::save( 0, 0, 'Built-in form', 'publish', array(
+	'message_html' => '<h2>Join the local list</h2>',
+	'lead_controls' => '1',
+	'collect_email' => '1',
+	'lead_consent' => 'I agree to receive the studio newsletter.',
+) );
+echo wp_json_encode( array(
+	'popup' => array( 'id' => $popup, 'form' => $popup_form, 'page' => get_permalink( $popup_page ) ),
+	'bar' => array( 'id' => $bar, 'form' => $bar_form, 'page' => get_permalink( $bar_page ) ),
+	'redirect' => array( 'id' => $redirect, 'page' => get_permalink( $redirect_page ), 'destination' => get_permalink( $destination ) ),
+	'legacy' => array( 'id' => $legacy, 'page' => get_permalink( $redirect_page ) ),
+) );

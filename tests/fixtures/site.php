@@ -14,12 +14,14 @@ $base = Form_Config::defaults();
 $base['connection_id'] = $connection;
 $base['antispam']['min_seconds'] = 1;
 $base['fields']['first_name']['enabled'] = true;
+$base['consents'][0]['key'] = 'email';
 $base['success']['message'] = 'Thanks for joining the studio newsletter.';
 $base['success']['type'] = 'coupon';
 $base['success']['coupon_text'] = 'STUDIO20';
 $block_id = Forms::save( 0, 'Studio signup', 'publish', $base );
 $shortcode_id = Forms::save( 0, 'Studio shortcode signup', 'publish', $base );
 $pages = array();
+$page_ids = array();
 foreach ( array(
 	'block' => '<!-- wp:tickloom/signup-form {"formId":' . $block_id . '} /-->',
 	'shortcode' => '[tickloom_signup id="' . $shortcode_id . '"]',
@@ -27,5 +29,6 @@ foreach ( array(
 ) as $type => $content ) {
 	$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'signup-' . $type, 'post_title' => 'Studio ' . $type, 'post_content' => $content ) );
 	$pages[ $type ] = get_permalink( $id );
+	$page_ids[ $type ] = $id;
 }
-echo wp_json_encode( array( 'forms' => array( $block_id, $shortcode_id ), 'pages' => $pages ) );
+echo wp_json_encode( array( 'forms' => array( $block_id, $shortcode_id ), 'pages' => $pages, 'page_ids' => $page_ids ) );

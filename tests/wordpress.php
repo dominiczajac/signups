@@ -10,7 +10,7 @@ $assert = static function ( $ok, string $test ): void {
 		throw new RuntimeException( 'FAIL ' . $test );
 	}
 };
-foreach ( array( 'tokens', 'providers', 'limits', 'persistence', 'csv' ) as $case ) {
+foreach ( array( 'tokens', 'providers', 'limits', 'persistence', 'csv', 'config_size' ) as $case ) {
 	( 'tickloom_test_' . $case )( $assert );
 }
 echo "PASS Signup WordPress contracts\n";

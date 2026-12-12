@@ -33,7 +33,8 @@ function tickloom_test_providers( callable $assert ): void {
 	foreach ( array( 200 => 'subscribed', 201 => 'subscribed', 400 => 'permanent_error', 401 => 'permanent_error', 404 => 'permanent_error', 429 => 'retryable_error', 500 => 'retryable_error', 0 => 'retryable_error' ) as $code => $status ) {
 		$assert( $status === Result::http( $code )->status, 'shared HTTP mapping' );
 	}
-	$fixture = static function ( $pre, $request, $url ) use ( $assert ) {
+	$mailerlite_writes = 0;
+	$fixture = static function ( $pre, $request, $url ) use ( $assert, &$mailerlite_writes ) {
 		$code = 404;
 		$data = array();
 		if ( 'https://us20.api.mailchimp.com/3.0/lists/audience/members/' . md5( 'visitor@example.test' ) === $url && 'PUT' === $request['method'] ) {
@@ -45,9 +46,14 @@ function tickloom_test_providers( callable $assert ): void {
 			$body = json_decode( $request['body'], true );
 			$assert( array( 'name' => 'launch', 'status' => 'active' ) === $body['tags'][0], 'Mailchimp tags body' );
 			$code = 204;
+		} elseif ( 'https://connect.mailerlite.com/api/subscribers/existing%40example.test' === $url && 'GET' === $request['method'] ) {
+			$code = 200;
+			$data = array( 'data' => array( 'status' => 'unconfirmed', 'groups' => array( array( 'id' => '300' ) ) ) );
 		} elseif ( 'https://connect.mailerlite.com/api/subscribers' === $url && 'POST' === $request['method'] ) {
 			$body = json_decode( $request['body'], true );
 			$assert( array( '112' ) === $body['groups'] && 'Studio' === $body['fields']['name'], 'MailerLite group and name' );
+			$assert( ! isset( $body['status'] ), 'MailerLite keeps the current confirmation status' );
+			++$mailerlite_writes;
 			$code = 201;
 			$data = array( 'data' => array( 'status' => 'unconfirmed' ) );
 		} elseif ( 'https://api.brevo.com/v3/contacts/doubleOptinConfirmation' === $url && 'POST' === $request['method'] ) {
@@ -65,6 +71,9 @@ function tickloom_test_providers( callable $assert ): void {
 	$person = new Subscriber( 'visitor@example.test', 'Studio', 10, wp_generate_uuid4(), array(), array(), '', gmdate( 'c' ) );
 	$assert( 'pending_confirmation' === ( new Mailchimp() )->subscribe( array( 'api_key' => 'fixture-us20' ), $person, new Target( 'audience', array( 'launch' ), true ) )->status, 'Mailchimp response' );
 	$assert( 'pending_confirmation' === ( new Mailerlite() )->subscribe( array( 'api_key' => 'fixture' ), $person, new Target( '112', array(), false ) )->status, 'MailerLite response' );
+	$existing = new Subscriber( 'existing@example.test', 'Studio', 10, wp_generate_uuid4(), array(), array(), '', gmdate( 'c' ) );
+	$assert( 'pending_confirmation' === ( new Mailerlite() )->subscribe( array( 'api_key' => 'fixture' ), $existing, new Target( '112', array(), false ) )->status, 'MailerLite joins the target group when confirmation is pending' );
+	$assert( 'pending_confirmation' === ( new Mailerlite() )->subscribe( array( 'api_key' => 'fixture' ), $existing, new Target( '300', array(), false ) )->status && 2 === $mailerlite_writes, 'MailerLite only writes when the contact needs group membership' );
 	$assert( 'pending_confirmation' === ( new Brevo() )->subscribe( array( 'api_key' => 'fixture', 'template_id' => 3, 'redirection_url' => 'https://example.com/' ), $person, new Target( '12', array(), true ) )->status, 'Brevo DOI' );
 	$assert( 'subscribed' === ( new Brevo() )->subscribe( array( 'api_key' => 'fixture' ), $person, new Target( '12', array(), false ) )->status, 'Brevo direct signup' );
 	remove_filter( 'pre_http_request', $fixture, 20 );
@@ -118,4 +127,17 @@ function tickloom_test_csv( callable $assert ): void {
 		require dirname( \Tickloom\Signups\FILE ) . '/includes/class-admin.php';
 	}
 	$assert( "'=SUM(A1)" === Admin::csv_cell( '=SUM(A1)' ) && "' +1" === Admin::csv_cell( ' +1' ) && 'normal' === Admin::csv_cell( 'normal' ), 'CSV formula guard' );
+}
+
+function tickloom_test_config_size( callable $assert ): void {
+	$input = Form_Config::defaults();
+	$input['consents'] = array();
+	foreach ( range( 1, 8 ) as $index ) {
+		$input['consents'][] = array( 'key' => 'consent_' . $index, 'html' => str_repeat( 'Ж', 1999 ), 'required' => true );
+	}
+	$config = Form_Config::create( $input );
+	$id = Forms::save( 0, 'Unicode consent fixture', 'draft', $config );
+	$assert( $config === Forms::config( $id ), 'Eight long Unicode consent statements round-trip through the database' );
+	update_post_meta( $id, Forms::META, wp_slash( wp_json_encode( $config ) ) );
+	$assert( $config === Forms::config( $id ), 'Older JSON-escaped Unicode consent statements remain readable' );
 }

@@ -20,4 +20,8 @@ final class SignupsTest extends WP_UnitTestCase {
 	public function test_csv_formula_neutralization(): void {
 		tickloom_test_csv( array( $this, 'assertTrue' ) );
 	}
+
+	public function test_unicode_consent_storage(): void {
+		tickloom_test_config_size( array( $this, 'assertTrue' ) );
+	}
 }

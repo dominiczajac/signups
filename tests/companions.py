@@ -65,3 +65,24 @@ def exercise(browser, base, campaigns, wp, report, out):
     expect(page.locator('.tickloom-pb-bar')).to_have_count(0)
     report('BAR-SIGNUP', 'A signup in the inline bar logs its source, leaves the confirmation visible after success and suppresses the bar on the next visit.', 'signups-bar.png')
     second.close()
+
+    redirect = campaigns['redirect']
+    third, page = visit()
+    page.goto(redirect['page'] + '#tickloom-popup-' + str(redirect['id']), wait_until='domcontentloaded')
+    frame = page.frame_locator('dialog[open] iframe.tickloom-provider-frame')
+    fill(frame,'redirect@example.test')
+    page.wait_for_url(redirect['destination'], wait_until='domcontentloaded')
+    report('EMBEDDED-REDIRECT', 'An accepted signup in a popup frame redirected the containing page to the form’s configured same-site destination.')
+
+    legacy = campaigns['legacy']
+    page.goto(legacy['page'] + '#tickloom-popup-' + str(legacy['id']), wait_until='domcontentloaded')
+    form = page.locator('dialog[open] form.tickloom-popup-subscription')
+    expect(form).to_be_visible(timeout=9000)
+    form.get_by_role('textbox').first.fill('local-lead@example.test')
+    form.get_by_role('checkbox').check()
+    with page.expect_response(lambda response: '/subscribe' in urlsplit(response.url).path) as delivered:
+        form.get_by_role('button', name='Subscribe', exact=True).click()
+    assert delivered.value.ok and delivered.value.json()['accepted'] is True
+    expect(page.get_by_text('Thank you for subscribing.', exact=True)).to_be_visible()
+    report('BUILT-IN-FORM', 'The existing Popups subscription form still accepts a signup and displays its confirmation after loading its controls on demand.')
+    third.close()

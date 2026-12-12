@@ -124,6 +124,7 @@
             try {
                 const ticket = await prime();
                 if (typeof ticket.token !== 'string') {
+                    tokenPromise = null;
                     message(ticket.message);
                     return;
                 }
@@ -161,11 +162,15 @@
                 form.reset();
                 form.dataset.complete = response.status;
                 markSubscriber(id);
+                const target = response.action?.type === 'redirect' && response.action.url
+                    ? new URL(response.action.url, location.href) : null;
+                const redirectUrl = target?.origin === location.origin ? target.href : '';
                 const detail = {
                     formId: id, status: response.status, code: response.code, source,
                     closeContainer: response.close_container === true,
                     message: typeof response.message === 'string' ? response.message : '',
                     hasAction: ['download','coupon','redirect'].includes(response.action?.type),
+                    redirectUrl,
                 };
                 if (form.dataset.dataLayer === '1') {
                     const target = pageWindow();
@@ -176,10 +181,8 @@
                     });
                 }
                 document.dispatchEvent(new CustomEvent('tickloom:signup', {detail}));
-                if (response.action?.type === 'redirect' && response.action.url) {
-                    const target = new URL(response.action.url, location.href);
-                    if (target.origin === location.origin) pageWindow().location.assign(target.href);
-                }
+                const companionFrame = parent !== window && ['popup', 'bar'].includes(source.type);
+                if (redirectUrl && !companionFrame) location.assign(redirectUrl);
             } catch {
                 message(form.dataset.error);
             } finally {

@@ -14,8 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Store forms behind the dedicated editor. */
 final class Forms {
 
-	public const TYPE = 'tickloom_signup_form';
-	public const META = '_tickloom_signups_config';
+	public const TYPE              = 'tickloom_signup_form';
+	public const META              = '_tickloom_signups_config';
+	private const MAX_CONFIG_BYTES = 131072;
 
 	/** Register the private editor-backed post type. */
 	public static function register(): void {
@@ -48,7 +49,7 @@ final class Forms {
 	/** Read the stored configuration. */
 	public static function config( int $id ): array {
 		$raw = get_post_meta( $id, self::META, true );
-		$row = is_string( $raw ) && strlen( $raw ) <= 65536 ? json_decode( $raw, true, 16 ) : null;
+		$row = is_string( $raw ) && strlen( $raw ) <= self::MAX_CONFIG_BYTES ? json_decode( $raw, true, 16 ) : null;
 		return is_array( $row ) && 1 === ( $row['schema'] ?? 0 ) ? $row : array();
 	}
 
@@ -83,6 +84,10 @@ final class Forms {
 		if ( $id && ! self::post( $id ) ) {
 			throw new \InvalidArgumentException( esc_html__( 'This signup form is unavailable.', 'tickloom-signups' ) );
 		}
+		$json = wp_json_encode( $config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+		if ( ! is_string( $json ) || strlen( $json ) > self::MAX_CONFIG_BYTES ) {
+			throw new \InvalidArgumentException( esc_html__( 'The form settings exceed the size limit.', 'tickloom-signups' ) );
+		}
 		$already_published = $id && 'publish' === get_post_status( $id );
 		$post_id           = wp_insert_post(
 			array(
@@ -96,8 +101,7 @@ final class Forms {
 		if ( is_wp_error( $post_id ) ) {
 			throw new \RuntimeException( esc_html__( 'The form could not be saved.', 'tickloom-signups' ) );
 		}
-		$json = (string) wp_json_encode( $config );
-		if ( '' === $json || ( ! update_post_meta( $post_id, self::META, wp_slash( $json ) ) && get_post_meta( $post_id, self::META, true ) !== $json ) ) {
+		if ( ! update_post_meta( $post_id, self::META, wp_slash( $json ) ) && get_post_meta( $post_id, self::META, true ) !== $json ) {
 			throw new \RuntimeException( esc_html__( 'The form settings could not be stored.', 'tickloom-signups' ) );
 		}
 		Storage::consent_versions( (int) $post_id, $config['consents'] );

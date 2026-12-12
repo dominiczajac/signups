@@ -44,14 +44,11 @@ final class Mailerlite implements Provider {
 		if ( 200 === $found ) {
 			$existing = $member['data']['status'] ?? '';
 			$groups   = array_map( 'strval', array_column( (array) ( $member['data']['groups'] ?? array() ), 'id' ) );
-			if ( 'unconfirmed' === $existing ) {
-				return new Result( 'pending_confirmation' );
-			}
-			if ( 'active' === $existing && in_array( $target->list_id, $groups, true ) ) {
-				return new Result( 'already_subscribed' );
-			}
-			if ( '' !== $existing && 'active' !== $existing ) {
+			if ( ! in_array( $existing, array( 'active', 'unconfirmed' ), true ) ) {
 				return new Result( 'permanent_error', 'suppressed_contact' );
+			}
+			if ( in_array( $target->list_id, $groups, true ) ) {
+				return new Result( 'unconfirmed' === $existing ? 'pending_confirmation' : 'already_subscribed' );
 			}
 		} elseif ( 404 !== $found ) {
 			return Result::http( $found );

@@ -39,15 +39,23 @@ def exercise(browser, base, fixture, wp, report, out, password, page_cache=False
         assert visitor.request.get(fixture['pages']['block']).text() == captured
     else:
         front.route(fixture['pages']['block'], lambda route: route.fulfill(status=200, content_type='text/html', body=captured))
+    front.route('**/tickloom-signups/v1/token?*', lambda route: route.fulfill(
+        status=503, json={'status': 'error', 'message': 'Temporary token error.'}), times=1)
     front.goto(fixture['pages']['block'], wait_until='domcontentloaded')
     form = front.locator('form.tickloom-signup')
-    with front.expect_response(lambda res:'/tickloom-signups/v1/token' in res.url) as reply:
+    with front.expect_response(lambda res:'/tickloom-signups/v1/token' in res.url) as unavailable:
         form.get_by_label('Email', exact=True).fill('cached@example.test')
-    assert reply.value.ok and 'no-store' in reply.value.headers['cache-control']
+    assert unavailable.value.status == 503
     form.get_by_label('First name', exact=True).fill('Test name')
-    form.get_by_role('checkbox').check()
-    with front.expect_response(lambda res:'/tickloom-signups/v1/submit' in res.url) as result:
-        form.get_by_role('button', name='Subscribe', exact=True).click()
+    form.get_by_text('I agree to receive the newsletter.', exact=True).click()
+    expect(form.get_by_role('checkbox')).to_be_checked()
+    submit = form.get_by_role('button', name='Subscribe', exact=True)
+    submit.click()
+    expect(form.get_by_role('status')).to_have_text('Temporary token error.')
+    with front.expect_response(lambda res:'/tickloom-signups/v1/token' in res.url) as reply, \
+            front.expect_response(lambda res:'/tickloom-signups/v1/submit' in res.url) as result:
+        submit.click()
+    assert reply.value.ok and 'no-store' in reply.value.headers['cache-control']
     assert result.value.ok and 'no-store' in result.value.headers['cache-control'], result.value.text()
     expect(form.get_by_role('status').get_by_text('STUDIO20',exact=True)).to_be_visible()
     assert front.evaluate('window.signupEvents[0].source.type') == 'block'
@@ -57,19 +65,26 @@ def exercise(browser, base, fixture, wp, report, out, password, page_cache=False
         assert visitor.request.get(fixture['pages']['block']).text() == captured
         report('WP-SUPER-CACHE', 'WP Super Cache served the same cached HTML before and after the submission while both REST endpoints returned no-store.')
     form.screenshot(path=str(out/'signups-form.png'))
-    report('CACHED-BLOCK', 'The same captured HTML fetched a fresh token, submitted via WordPress and showed the coupon. No email was stored in browser state.', 'signups-form.png')
+    report('CACHED-BLOCK', 'The block recovered from a token error, accepted a click on the consent label, submitted via WordPress and showed the coupon.', 'signups-form.png')
 
     without_js = context(java_script_enabled=False)
     native = without_js.new_page()
-    native.goto(fixture['pages']['shortcode'], wait_until='domcontentloaded')
-    native.get_by_label('Email',exact=True).fill('fallback@example.test')
-    native.get_by_role('checkbox').check()
-    native.get_by_role('button',name='Subscribe',exact=True).click()
-    expect(native.locator('.tickloom-signup__status').get_by_text('STUDIO20',exact=True)).to_be_visible()
+    permalinks = wp('option','get','permalink_structure')
+    try:
+        wp('option','update','permalink_structure','')
+        plain_page = base + '/?page_id=' + str(fixture['page_ids']['shortcode'])
+        native.goto(plain_page, wait_until='domcontentloaded')
+        native.get_by_label('Email',exact=True).fill('fallback@example.test')
+        native.get_by_role('checkbox').check()
+        native.get_by_role('button',name='Subscribe',exact=True).click()
+        expect(native.locator('.tickloom-signup__status').get_by_text('STUDIO20',exact=True)).to_be_visible()
+        assert native.url.startswith(plain_page + '&')
+    finally:
+        wp('rewrite','structure',permalinks)
     count = json.loads(wp('option','get','tickloom_signups_test_deliveries','--format=json'))
     assert count['requests']==2 and count['source']['type']=='shortcode'
     assert len(count['consents'])==1 and count['consents'][0]['version_id']>0
-    report('NO-JS', 'A real browser with JavaScript disabled submitted the same form pipeline and displayed a signed success notice.')
+    report('NO-JS', 'With JavaScript disabled and plain permalinks enabled, WordPress returned to the original form and displayed the signed success notice.')
 
     page.goto(base+'/wp-admin/admin.php?page=tickloom-signups&tab=log',wait_until='domcontentloaded')
     expect(page.get_by_role('heading',name='Submission log')).to_be_visible()

@@ -337,7 +337,7 @@ final class Submit {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Public form fallback. It checks same-origin, bounded values, a form revision, spam protection, and consent in the shared pipeline.
 		$mail    = isset( $_POST['email'] ) && is_string( $_POST['email'] ) ? wp_unslash( $_POST['email'] ) : '';
 		$id      = isset( $_POST['form_id'] ) && is_string( $_POST['form_id'] ) ? Form_Config::id( wp_unslash( $_POST['form_id'] ) ) : 0;
-		$referer = isset( $_POST['return_to'] ) && is_string( $_POST['return_to'] ) ? Settings::same_site( wp_unslash( $_POST['return_to'] ), true ) : '';
+		$referer = isset( $_POST['return_to'] ) && is_string( $_POST['return_to'] ) ? Settings::same_site( wp_unslash( $_POST['return_to'] ) ) : '';
 		$origin  = isset( $_SERVER['HTTP_ORIGIN'] ) && is_string( $_SERVER['HTTP_ORIGIN'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_ORIGIN'] ) ) : '';
 		$form    = array(
 			'form_id'    => $id,
