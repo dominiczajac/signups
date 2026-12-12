@@ -1,0 +1,21 @@
+{
+  "name": "tickloom/signups",
+  "description": "Development tools for Tickloom Signups",
+  "type": "wordpress-plugin",
+  "license": "GPL-3.0-only",
+  "require-dev": {
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+    "phpunit/phpunit": "^9.6",
+    "wp-coding-standards/wpcs": "^3.2",
+    "yoast/phpunit-polyfills": "^2.0"
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "sort-packages": true,
+    "platform": {
+      "php": "8.1.0"
+    }
+  }
+}

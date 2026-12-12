@@ -1,0 +1,13 @@
+{
+  "apiVersion": 3,
+  "name": "tickloom/signup-form",
+  "version": "1.0.0",
+  "title": "Tickloom Signup Form",
+  "category": "widgets",
+  "icon": "email-alt",
+  "description": "Show a published Tickloom Signups form.",
+  "textdomain": "tickloom-signups",
+  "attributes": {"formId": {"type": "number", "default": 0}},
+  "supports": {"html": false},
+  "editorScript": "tickloom-signups-editor"
+}
