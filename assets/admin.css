@@ -15,12 +15,7 @@
 .tickloom-signups-list li form { margin-inline-start: auto; }
 .tickloom-signups-editor details { margin: .4rem 0; }
 .tickloom-signups-editor summary { cursor: pointer; }
-.tickloom-signups-admin [data-provider][hidden], .tickloom-signups-admin [data-preview-field][hidden] { display: none; }
-.tickloom-signups-preview [data-preview] { display: flex; flex-direction: column; gap: .55rem; padding: .7rem; color: var(--tickloom-admin-text, #111); background: var(--tickloom-admin-bg, transparent); }
-.tickloom-signups-preview [data-preview].is-inline { flex-direction: row; align-items: end; flex-wrap: wrap; }
-.tickloom-signups-preview label, .tickloom-signups-preview [data-preview-field] input { display: block; }
-.tickloom-signups-preview [data-preview-field] input { width: 100%; border-radius: var(--tickloom-admin-radius, 6px); }
-.tickloom-signups-preview [data-preview] button { color: #fff; background: var(--tickloom-admin-accent, #1a73e8); border-radius: var(--tickloom-admin-radius, 6px); }
+.tickloom-signups-admin [data-provider][hidden] { display: none; }
 .tickloom-signups-admin .tickloom-edit-tabs[hidden],
 .tickloom-signups-admin [data-tickloom-panel][hidden],
 .tickloom-signups-admin .tickloom-review-card[hidden] { display: none; }

@@ -109,8 +109,8 @@ final class Admin_View {
 	}
 
 	/** Start an authenticated settings form. */
-	private static function open(): void {
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+	private static function open( string $id = '' ): void {
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . '>';
 		Admin::nonce();
 	}
 
@@ -173,7 +173,7 @@ final class Admin_View {
 		?>
 		<p><a href="<?php echo esc_url( Admin::url() ); ?>"><?php esc_html_e( 'Back to forms', 'tickloom-signups' ); ?></a></p>
 		<div class="tickloom-signups-editor" data-signup-editor>
-			<?php self::open(); ?>
+			<?php self::open( 'tickloom-signups-editor' ); ?>
 				<?php
 				Admin_Suite::tabs(
 					array(
@@ -305,21 +305,26 @@ final class Admin_View {
 
 	/** Keep the live preview and embed code alongside the editor tabs. */
 	private static function preview( int $id ): void {
-		$form = Forms::config( $id );
-		$form = $form ? $form : Form_Config::defaults();
 		?>
 			<section class="tickloom-signups-card tickloom-signups-preview">
-				<h2><?php esc_html_e( 'Live preview', 'tickloom-signups' ); ?></h2>
-				<div data-preview>
-					<div data-preview-field="email"><label for="tickloom-preview-email"><?php echo esc_html( $form['fields']['email']['label'] ); ?></label><input id="tickloom-preview-email" type="email" placeholder="<?php echo esc_attr( $form['fields']['email']['placeholder'] ); ?>"></div>
-					<div data-preview-field="name" 
-					<?php
-					if ( ! $form['fields']['first_name']['enabled'] ) {
-						echo 'hidden'; }
-					?>
-					><label for="tickloom-preview-name"><?php echo esc_html( $form['fields']['first_name']['label'] ); ?></label><input id="tickloom-preview-name" type="text"></div>
-					<button type="button" class="button"><?php echo esc_html( $form['button_label'] ); ?></button>
-				</div>
+				<?php
+				Design_Preview::panel(
+					'tickloom-signups-editor',
+					array( array( 'action', 'tickloom_signups_design_preview' ) ),
+					array(
+						'tickloom_preview_state' => array(
+							__( 'Form state', 'tickloom-signups' ),
+							array(
+								'form'      => __( 'Ready to fill', 'tickloom-signups' ),
+								'error'     => __( 'Validation error', 'tickloom-signups' ),
+								'pending'   => __( 'Awaiting confirmation', 'tickloom-signups' ),
+								'confirmed' => __( 'Successful signup', 'tickloom-signups' ),
+							),
+						),
+					),
+					'_wpnonce config'
+				);
+				?>
 				<?php if ( $id ) : ?>
 					<label class="tickloom-signups-field"><span><?php esc_html_e( 'Shortcode', 'tickloom-signups' ); ?></span>
 						<input readonly data-shortcode value="<?php echo esc_attr( '[tickloom_signup id="' . $id . '"]' ); ?>">

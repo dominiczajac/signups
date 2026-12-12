@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 require_once __DIR__ . '/class-admin-view.php';
 require_once __DIR__ . '/class-admin-suite.php';
+require_once __DIR__ . '/class-design-preview.php';
 
 /** Authentication boundary for site administration. */
 final class Admin {
@@ -22,6 +23,7 @@ final class Admin {
 	public static function register(): void {
 		add_action( 'admin_menu', array( self::class, 'menu' ) );
 		add_action( 'admin_post_tickloom_signups_manage', array( self::class, 'action' ) );
+		add_action( 'admin_post_tickloom_signups_design_preview', array( self::class, 'design_preview' ) );
 		Admin_Suite::register();
 	}
 
@@ -35,6 +37,7 @@ final class Admin {
 				wp_enqueue_script( SLUG . '-admin', plugins_url( 'assets/admin.js', FILE ), array(), TICKLOOM_SIGNUPS_VERSION, true );
 				if ( in_array( self::query( 'tab' ), array( '', 'forms' ), true ) && ( self::query( 'edit' ) || self::query( 'new' ) ) ) {
 					wp_enqueue_script( SLUG . '-admin-tabs', plugins_url( 'assets/admin-tabs.js', FILE ), array(), TICKLOOM_SIGNUPS_VERSION, true );
+					Design_Preview::assets();
 				}
 			}
 		);
@@ -66,6 +69,41 @@ final class Admin {
 	public static function nonce(): void {
 		wp_nonce_field( self::NONCE );
 		echo '<input type="hidden" name="action" value="tickloom_signups_manage">';
+	}
+
+	/** Display saved or unsaved design fields without opening a connection or submitting a signup. */
+	public static function design_preview(): void {
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+		if ( ! self::allowed() || 'post' !== $method ) {
+			wp_die( esc_html__( 'You cannot preview this signup form.', 'tickloom-signups' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( self::NONCE );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validate and sanitize each preview field through the same form validator as Save.
+		$input = isset( $_POST['config'] ) && is_array( $_POST['config'] ) ? wp_unslash( $_POST['config'] ) : array();
+		try {
+			$config = Form_Config::create( $input );
+		} catch ( \InvalidArgumentException $error ) {
+			wp_die( esc_html__( 'Check the signup form fields.', 'tickloom-signups' ), '', array( 'response' => 422 ) );
+		}
+		$state = Design_Preview::choice( 'tickloom_preview_state', array( 'form', 'error', 'pending', 'confirmed' ) );
+		Design_Preview::headers();
+		Design_Preview::assets();
+		$markup = Frontend::design_preview( $config, $state );
+		?>
+		<!doctype html><html <?php language_attributes(); ?>>
+		<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+			<title><?php esc_html_e( 'Signup form design preview', 'tickloom-signups' ); ?></title>
+			<?php Design_Preview::print_styles( array( SLUG ) ); ?>
+		</head>
+		<body class="tickloom-preview-document" data-tickloom-preview-document>
+		<header class="tickloom-preview-document-header"><?php esc_html_e( 'Signup form', 'tickloom-signups' ); ?></header>
+		<main class="tickloom-preview-document-main">
+			<?php echo $markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Frontend escapes individual values and allowlists consent markup. ?>
+		</main>
+		<?php Design_Preview::print_scripts(); ?>
+		</body></html>
+		<?php
+		exit;
 	}
 
 	/** Handle only known authenticated POST commands. */

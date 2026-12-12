@@ -81,16 +81,40 @@ final class Frontend {
 		if ( ! $config || empty( Connections::all()[ $config['connection_id'] ] ) ) {
 			return '';
 		}
+		return self::form_markup( $config, $id, $source, $source_id );
+	}
+
+	/** Use the production fields and styles with a local, simulated result. */
+	public static function design_preview( array $config, string $state ): string {
+		wp_enqueue_style( SLUG );
+		$success = match ( $state ) {
+			'confirmed' => Submit::success( $config, false ),
+			'pending' => array(
+				'status'  => 'pending_confirmation',
+				'message' => __( 'Thanks. Check your inbox to confirm your signup.', 'tickloom-signups' ),
+				'action'  => array( 'type' => 'message' ),
+			),
+			'error' => Submit::error( 'invalid_email' ),
+			default => array(),
+		};
+		return self::form_markup( $config, 0, 'shortcode', 0, $success );
+	}
+
+	/** Render the fields once for both the public form and its inert editor preview. */
+	private static function form_markup( array $config, int $id, string $source, int $source_id, ?array $simulated = null ): string {
+		$preview       = null !== $simulated;
 		$source        = in_array( $source, array( 'block', 'shortcode', 'popup', 'bar', 'auto' ), true ) ? $source : 'shortcode';
 		$confirm       = ! empty( $config['target']['confirm_before_delivery'] );
 		$revision      = Form_Config::revision( $config );
 		$source_ticket = $confirm && $source_id && in_array( $source, array( 'popup', 'bar' ), true )
 			? Token::source( $id, $revision, $source, $source_id, time() + 2 * HOUR_IN_SECONDS ) : '';
-		wp_enqueue_style( SLUG );
-		wp_enqueue_script( SLUG );
+		if ( ! $preview ) {
+			wp_enqueue_style( SLUG );
+			wp_enqueue_script( SLUG );
+		}
 
 		$element      = wp_unique_id( 'tickloom-signup-' );
-		$success      = self::receipt( $id, $config );
+		$success      = $preview ? $simulated : self::receipt( $id, $config );
 		$opts         = Settings::get();
 		$return       = is_singular() ? get_permalink( get_queried_object_id() ) : home_url( '/' );
 		$local_return = Settings::same_site( $return );
@@ -103,30 +127,35 @@ final class Frontend {
 		ob_start();
 		?>
 		<form class="tickloom-signup tickloom-signup--<?php echo esc_attr( $config['layout'] ); ?>"
-			style="<?php echo esc_attr( $text ); ?>" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
+			style="<?php echo esc_attr( $text ); ?>"
+			<?php if ( ! $preview ) : ?>
+			method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
 			data-form="<?php echo esc_attr( (string) $id ); ?>" data-source="<?php echo esc_attr( $source . ':' . $source_id ); ?>"
 			data-token-url="<?php echo esc_url( wp_make_link_relative( rest_url( Submit::API . '/token' ) ) ); ?>"
 			data-submit-url="<?php echo esc_url( wp_make_link_relative( rest_url( Submit::API . '/submit' ) ) ); ?>"
 			data-remember-subscriber="<?php echo $opts['remember_subscriber'] ? '1' : '0'; ?>"
-			<?php
-			if ( $confirm ) :
-				?>
+				<?php
+				if ( $confirm ) :
+					?>
 				data-confirm-before-delivery="1"<?php endif; ?>
 			data-download="<?php echo esc_attr__( 'Download your file', 'tickloom-signups' ); ?>"
 			data-error="<?php echo esc_attr__( 'The signup could not be completed. Try again in a moment.', 'tickloom-signups' ); ?>"
 			data-verification="<?php echo esc_attr__( 'Complete the verification and try again.', 'tickloom-signups' ); ?>"
+			<?php endif; ?>
 			<?php
 			if ( $success && 'error' !== $success['status'] ) :
 				?>
 				data-complete="<?php echo esc_attr( $success['status'] ); ?>"<?php endif; ?>>
+			<?php if ( ! $preview ) : ?>
 			<input type="hidden" name="action" value="tickloom_signups_submit">
 			<input type="hidden" name="form_id" value="<?php echo esc_attr( (string) $id ); ?>">
 			<input type="hidden" name="revision" value="<?php echo esc_attr( $revision ); ?>">
 			<input type="hidden" name="return_to" value="<?php echo esc_url( $return ); ?>">
 			<input type="hidden" name="source_type" value="<?php echo esc_attr( $source ); ?>">
 			<input type="hidden" name="source_id" value="<?php echo esc_attr( (string) $source_id ); ?>">
-			<?php if ( '' !== $source_ticket ) : ?>
+				<?php if ( '' !== $source_ticket ) : ?>
 				<input type="hidden" name="source_ticket" value="<?php echo esc_attr( $source_ticket ); ?>">
+			<?php endif; ?>
 			<?php endif; ?>
 			<div class="tickloom-signup__fields">
 				<div class="tickloom-signup__email">
@@ -148,7 +177,7 @@ final class Frontend {
 							>
 					</div>
 				<?php endif; ?>
-				<button type="submit" class="tickloom-signup__submit"><?php echo esc_html( $config['button_label'] ); ?></button>
+				<button type="<?php echo $preview ? 'button' : 'submit'; ?>" class="tickloom-signup__submit"><?php echo esc_html( $config['button_label'] ); ?></button>
 			</div>
 			<?php foreach ( $config['consents'] as $consent ) : ?>
 				<?php $consent_id = $element . '-consent-' . $consent['key']; ?>
@@ -171,7 +200,9 @@ final class Frontend {
 					<input type="text" name="hp" id="<?php echo esc_attr( $element . '-hp' ); ?>" autocomplete="off" tabindex="-1">
 				</div>
 			<?php endif; ?>
-			<?php if ( $verify ) : ?>
+			<?php if ( $preview && $verify ) : ?>
+				<div class="tickloom-signup__challenge"><?php esc_html_e( 'The verification widget appears here on the published form.', 'tickloom-signups' ); ?></div>
+			<?php elseif ( $verify ) : ?>
 				<div class="tickloom-signup__challenge" data-sitekey="<?php echo esc_attr( $opts['turnstile_key'] ); ?>"></div>
 				<noscript><p><?php esc_html_e( 'This form uses verification. Turn on JavaScript to complete your signup.', 'tickloom-signups' ); ?></p></noscript>
 			<?php endif; ?>
@@ -182,6 +213,8 @@ final class Frontend {
 						<a href="<?php echo esc_url( $success['action']['url'] ); ?>"><?php esc_html_e( 'Download your file', 'tickloom-signups' ); ?></a>
 					<?php elseif ( 'coupon' === $success['action']['type'] ) : ?>
 						<code><?php echo esc_html( $success['action']['coupon'] ); ?></code>
+					<?php elseif ( $preview && 'redirect' === $success['action']['type'] ) : ?>
+						<p><?php esc_html_e( 'Redirects to', 'tickloom-signups' ); ?> <code><?php echo esc_html( $success['action']['url'] ); ?></code></p>
 					<?php endif; ?>
 				<?php endif; ?>
 			</div>
