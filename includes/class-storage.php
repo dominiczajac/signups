@@ -205,7 +205,7 @@ final class Storage {
 	public static function count( array $filter ): int {
 		global $wpdb;
 		list( $where, $values ) = self::filters( $filter );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The condition consists only of code-owned placeholders. All values are bound.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Conditions are fixed SQL fragments. All values are bound by prepare().
 		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE ' . $where, $values ) );
 	}
 
@@ -217,6 +217,7 @@ final class Storage {
 		$values[]               = max( 0, $offset );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Conditions and placeholders are code-owned above. All values are bound.
 		$sql = 'SELECT * FROM %i WHERE ' . $where . ' ORDER BY id DESC LIMIT %d OFFSET %d';
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Conditions are fixed SQL fragments. All values are bound by prepare().
 		return (array) $wpdb->get_results( $wpdb->prepare( $sql, $values ), ARRAY_A );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared
 	}

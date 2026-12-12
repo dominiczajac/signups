@@ -23,7 +23,7 @@ if ( ! defined( 'WP_CLI' ) || 'local' !== wp_get_environment_type() ) {
 	throw new RuntimeException( 'Use a disposable local WordPress site.' );
 }
 if ( ! class_exists( Admin::class ) ) {
-	require dirname( __DIR__ ) . '/includes/class-admin.php';
+	require WP_PLUGIN_DIR . '/tickloom-signups/includes/class-admin.php';
 }
 
 function tickloom_test_assert( $ok, string $test ): void {

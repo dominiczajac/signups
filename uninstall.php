@@ -48,7 +48,12 @@ function tickloom_signups_clean_site(): void {
 	}
 }
 
-if ( is_multisite() ) {
+/** Apply the site-specific setting when WordPress uninstalls the plugin. */
+function tickloom_signups_clean_installation(): void {
+	if ( ! is_multisite() ) {
+		tickloom_signups_clean_site();
+		return;
+	}
 	$offset = 0;
 	do {
 		$sites = get_sites(
@@ -66,6 +71,6 @@ if ( is_multisite() ) {
 		$offset += 100;
 		$batch   = count( $sites );
 	} while ( 100 === $batch );
-} else {
-	tickloom_signups_clean_site();
 }
+
+tickloom_signups_clean_installation();

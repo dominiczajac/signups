@@ -38,6 +38,12 @@
             localStorage.setItem('tickloom.subscriber', JSON.stringify({v: 1, at: Date.now(), forms: [...new Set([id, ...forms])].slice(0, 30)}));
         } catch { /* Storage is optional. */ }
     }
+    function pageWindow() {
+        try {
+            if (parent.location.origin === location.origin) return parent;
+        } catch { /* Cross-origin frames keep signup events in their own document. */ }
+        return window;
+    }
     function submissionId() {
         if (crypto.randomUUID) return crypto.randomUUID();
         const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -153,6 +159,7 @@
                 }
                 delivered = true;
                 form.reset();
+                form.dataset.complete = response.status;
                 markSubscriber(id);
                 const detail = {
                     formId: id, status: response.status, code: response.code, source,
@@ -161,8 +168,9 @@
                     hasAction: ['download','coupon','redirect'].includes(response.action?.type),
                 };
                 if (form.dataset.dataLayer === '1') {
-                    window.dataLayer = window.dataLayer || [];
-                    if (Array.isArray(window.dataLayer)) window.dataLayer.push({
+                    const target = pageWindow();
+                    target.dataLayer = target.dataLayer || [];
+                    if (Array.isArray(target.dataLayer)) target.dataLayer.push({
                         event: 'tickloom_signup', tickloom_form_id: id,
                         tickloom_source_type: source.type, tickloom_source_id: source.id, tickloom_status: response.status,
                     });
@@ -170,7 +178,7 @@
                 document.dispatchEvent(new CustomEvent('tickloom:signup', {detail}));
                 if (response.action?.type === 'redirect' && response.action.url) {
                     const target = new URL(response.action.url, location.href);
-                    if (target.origin === location.origin) location.assign(target.href);
+                    if (target.origin === location.origin) pageWindow().location.assign(target.href);
                 }
             } catch {
                 message(form.dataset.error);

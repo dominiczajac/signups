@@ -84,9 +84,9 @@ final class Form_Config {
 	}
 
 	/** Use the default when an optional label is blank. */
-	private static function label( $input, string $default, int $max = 160 ): string {
+	private static function label( $input, string $fallback, int $max = 160 ): string {
 		$text = self::text( $input, $max );
-		return '' === $text ? $default : $text;
+		return '' === $text ? $fallback : $text;
 	}
 
 	/** Read the boolean values emitted by HTML and JSON. */

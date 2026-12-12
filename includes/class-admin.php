@@ -65,7 +65,8 @@ final class Admin {
 
 	/** Handle only known authenticated POST commands. */
 	public static function action(): void {
-		if ( ! self::allowed() || 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+		if ( ! self::allowed() || 'post' !== $method ) {
 			wp_die( esc_html__( 'You cannot change these settings.', 'tickloom-signups' ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( self::NONCE );

@@ -163,6 +163,7 @@ final class Submit {
 			return false;
 		}
 		list( $code, $body ) = Http_Client::request(
+			// phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- This is the documented server-side verification API for a separately enabled service.
 			'https://challenges.cloudflare.com/turnstile/v0/siteverify',
 			'POST',
 			array(),
@@ -171,7 +172,7 @@ final class Submit {
 				'response' => $token,
 			)
 		);
-		$host                = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
+		$host = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
 		return 200 === $code && true === ( $body['success'] ?? false )
 			&& 'tickloom_signup' === ( $body['action'] ?? '' ) && ( $body['hostname'] ?? '' ) === $host;
 	}
@@ -329,7 +330,8 @@ final class Submit {
 
 	/** Handle a native browser form with a signed, non-identifying status redirect. */
 	public static function fallback(): void {
-		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+		if ( 'post' !== $method ) {
 			wp_die( esc_html__( 'This action requires a form submission.', 'tickloom-signups' ), '', array( 'response' => 405 ) );
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Public form fallback. It checks same-origin, bounded values, a form revision, spam protection, and consent in the shared pipeline.
@@ -343,7 +345,7 @@ final class Submit {
 			'first_name' => isset( $_POST['first_name'] ) && is_string( $_POST['first_name'] ) ? wp_unslash( $_POST['first_name'] ) : '',
 			'revision'   => isset( $_POST['revision'] ) && is_string( $_POST['revision'] ) ? wp_unslash( $_POST['revision'] ) : '',
 			'hp'         => isset( $_POST['hp'] ) && is_string( $_POST['hp'] ) ? wp_unslash( $_POST['hp'] ) : '',
-			'consents'   => isset( $_POST['consents'] ) && is_array( $_POST['consents'] ) ? wp_unslash( array_slice( $_POST['consents'], 0, 8, true ) ) : array(),
+			'consents'   => isset( $_POST['consents'] ) && is_array( $_POST['consents'] ) ? array_slice( wp_unslash( $_POST['consents'] ), 0, 8, true ) : array(),
 			'source'     => array(
 				'type' => isset( $_POST['source_type'] ) && is_string( $_POST['source_type'] ) ? wp_unslash( $_POST['source_type'] ) : 'shortcode',
 				'id'   => isset( $_POST['source_id'] ) && is_string( $_POST['source_id'] ) ? wp_unslash( $_POST['source_id'] ) : 0,
