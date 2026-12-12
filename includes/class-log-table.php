@@ -35,6 +35,8 @@ final class Log_Table extends \WP_List_Table {
 			'subscribed' => __( 'Subscribed', 'tickloom-signups' ),
 			'pending_confirmation' => __( 'Pending confirmation', 'tickloom-signups' ),
 			'already_subscribed' => __( 'Already subscribed', 'tickloom-signups' ),
+			'confirmed' => __( 'Confirmed signup', 'tickloom-signups' ),
+			'accepted_unverified' => __( 'Accepted, not verified', 'tickloom-signups' ),
 			'erased' => __( 'Erased', 'tickloom-signups' ),
 			default => __( 'Failed', 'tickloom-signups' ),
 		};

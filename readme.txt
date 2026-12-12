@@ -4,7 +4,7 @@ Tags: newsletter, mailchimp, signup form, email subscribe, gdpr
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -15,8 +15,9 @@ Collect email signups with a lightweight WordPress form and use the newsletter s
 Create a signup form, connect your email provider and place the form in a block, with a shortcode, or in a compatible Tickloom popup or bar. Tickloom Signups keeps the public page cacheable and sends the signup directly to the configured destination from WordPress.
 
 * Use a stacked form or a compact inline layout. Set labels, colors, consent statements and what visitors see after submitting.
-* Connect Mailchimp, MailerLite, Brevo or a signed HTTPS webhook.
-* Keep a local history of delivery and accepted consent versions. Store encrypted email addresses only if you enable the setting.
+* Connect Mailchimp, MailerLite, GetResponse, ActiveCampaign, Sendy, Brevo or a signed HTTPS webhook.
+* Require email confirmation before sending a contact to the selected list. Release the configured signup offer after new membership is confirmed.
+* Keep a local history of delivery and accepted consent versions. Choose whether to keep an encrypted address in the history.
 * Show a confirmation, open a page on your site, offer a public media file, or display a coupon code.
 * Check the token route and site settings in Troubleshooting. Configure an optional subscriber flag for compatible Tickloom campaigns and a data layer event without names or email addresses.
 
@@ -36,11 +37,23 @@ Only your configured provider receives signup data. Connecting or testing a prov
 
 = Mailchimp =
 
-Tickloom sends the submitted email and optional first name to the selected Mailchimp audience. If configured, it sets the new subscriber's opt-in status and applies the entered tags. The server uses the data center in your API key. [Terms](https://mailchimp.com/legal/terms/) · [Privacy](https://www.intuit.com/privacy/statement/) · [API](https://mailchimp.com/developer/marketing/api/lists/members/upsert-member).
+Tickloom sends the submitted email and optional first name to the selected Mailchimp audience. The site can send a confirmation link first or use Mailchimp's existing opt-in flow. The server uses the data center in your API key. [Terms](https://mailchimp.com/legal/terms/) · [Privacy](https://www.intuit.com/privacy/statement/) · [API](https://mailchimp.com/developer/marketing/api/lists/members/upsert-member).
 
 = MailerLite =
 
-Tickloom sends the submitted email and optional first name to the selected MailerLite group. Manage double opt-in for API and integrations in your MailerLite account. [Terms](https://www.mailerlite.com/legal/terms-of-service) · [Privacy](https://www.mailerlite.com/legal/privacy-policy) · [API](https://developers.mailerlite.com/api/subscribers).
+Tickloom sends the submitted email and optional first name to the selected MailerLite group. The optional site confirmation precedes submission to MailerLite. MailerLite can also require confirmation according to its account settings for APIs and integrations. [Terms](https://www.mailerlite.com/legal/terms-of-service) · [Privacy](https://www.mailerlite.com/legal/privacy-policy) · [API](https://developers.mailerlite.com/api/subscribers).
+
+= GetResponse =
+
+WordPress verifies the email address before posting the email and optional name to the selected GetResponse list. WordPress checks membership in that list after the asynchronous import acknowledges the submission. GetResponse list settings can apply an additional confirmation step. [Terms](https://www.getresponse.com/legal) · [Privacy](https://www.getresponse.com/legal/privacy.html) · [API](https://apireference.getresponse.com/).
+
+= ActiveCampaign =
+
+WordPress verifies the email address before syncing the email, optional name and selected list membership with the configured ActiveCampaign account. [Terms](https://www.activecampaign.com/legal/terms-of-service) · [Privacy](https://www.activecampaign.com/legal/privacy-policy) · [API](https://developers.activecampaign.com/reference/update-list-status-for-contact).
+
+= Sendy =
+
+WordPress verifies the email address and then sends it and the optional name to the selected list on your HTTPS Sendy installation. The site checks membership using Sendy's subscriber status API. Sendy uses its own downstream delivery and privacy configuration. [Sendy privacy policy](https://sendy.co/privacy-policy) · [API](https://sendy.co/api).
 
 = Brevo =
 
@@ -62,7 +75,11 @@ Yes. Exclude /wp-json/tickloom-signups/v1/* and the equivalent rest_route reques
 
 = Do you store email addresses? =
 
-Local email storage is off by default. The log still records a keyed email hash, UTC time, consent versions, source, page path and delivery status. If you turn on local email storage, addresses are encrypted using PHP sodium. Turning that setting off clears the locally stored address ciphertexts. The selected delivery service still receives the address. WordPress Privacy Tools export or erase the locally identifiable record. Requests to your delivery service are managed with that service.
+Long-term email storage is off by default. The log records a keyed email hash, UTC time, consent versions, source, page path and delivery status. When a form requires confirmation before delivery, its contact details are encrypted while confirmation and the membership check are in progress. The link expires after two days and scheduled cleanup removes expired contact details. If you turn on long-term storage, the log keeps an encrypted address until its retention period ends. WordPress Privacy Tools export or erase the locally identifiable record and revoke outstanding confirmation links. Requests to your delivery service are managed with that service.
+
+= How does confirmation before delivery work? =
+
+Enable **Confirm by email before delivery** in the form. WordPress sends a transactional confirmation message using the site's mail configuration. The recipient opens the link and uses the confirmation button. The success action is available after the provider reports new membership. The confirmation link also lets the recipient check the status of an import. Keep admin-post.php and the REST routes out of caches, and ensure WordPress can send email and run scheduled jobs. This mode reports confirmed signups in the local log.
 
 = What happens if I change the WordPress authentication keys? =
 
@@ -85,6 +102,11 @@ Compatible Tickloom Popups and Promo Bars versions can display a published form 
 The default log retention period is 90 days. Set the period for your site in Settings. Deactivation clears the scheduled retention event. Choose the uninstall cleanup option if you want to delete site data when uninstalling.
 
 == Changelog ==
+
+= 1.1.0 =
+* Add GetResponse, ActiveCampaign and self-hosted Sendy connections.
+* Add optional confirmation before delivery for Mailchimp and MailerLite, and require it for the new connections.
+* Wait for new list membership before releasing a success action and record one confirmed signup per address and destination.
 
 = 1.0.0 =
 * Add reusable forms, a block and shortcode, four destinations and configurable success actions.

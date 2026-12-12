@@ -14,15 +14,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Keep credential material out of form configuration and REST responses. */
 final class Connections {
 
-	public const OPTION = 'tickloom_signups_connections';
+	public const OPTION                     = 'tickloom_signups_connections';
+	public const SITE_CONFIRMATION          = array( 'mailchimp', 'mailerlite', 'getresponse', 'activecampaign', 'sendy' );
+	private const REQUIRE_SITE_CONFIRMATION = array( 'getresponse', 'activecampaign', 'sendy' );
 
 	/** Register core providers and allow trusted site code to add an adapter. */
 	public static function providers(): array {
 		$builtins = array(
-			'mailchimp'  => new Mailchimp(),
-			'mailerlite' => new Mailerlite(),
-			'brevo'      => new Brevo(),
-			'webhook'    => new Webhook(),
+			'mailchimp'      => new Mailchimp(),
+			'mailerlite'     => new Mailerlite(),
+			'getresponse'    => new Getresponse(),
+			'activecampaign' => new Activecampaign(),
+			'sendy'          => new Sendy(),
+			'brevo'          => new Brevo(),
+			'webhook'        => new Webhook(),
 		);
 		return array_filter(
 			(array) apply_filters( 'tickloom_signups_providers', $builtins ),
@@ -60,6 +65,16 @@ final class Connections {
 		$target                   = $config['target'];
 		if ( 'webhook' !== $provider->id() && '' === $target['list_id'] ) {
 			throw new \InvalidArgumentException( esc_html__( 'Choose or enter the destination list, audience or group ID.', 'tickloom-signups' ) );
+		}
+		$verify = ! empty( $target['confirm_before_delivery'] );
+		if ( $verify && ( ! Secrets::available() || ! in_array( $provider->id(), self::SITE_CONFIRMATION, true ) ) ) {
+			throw new \InvalidArgumentException( esc_html__( 'Confirmation before delivery needs a supported connection and PHP sodium.', 'tickloom-signups' ) );
+		}
+		if ( ! $verify && in_array( $provider->id(), self::REQUIRE_SITE_CONFIRMATION, true ) ) {
+			throw new \InvalidArgumentException( esc_html__( 'Enable confirmation before delivery for this connection.', 'tickloom-signups' ) );
+		}
+		if ( 'activecampaign' === $provider->id() && (string) Form_Config::id( $target['list_id'] ) !== $target['list_id'] ) {
+			throw new \InvalidArgumentException( esc_html__( 'Enter a numeric ActiveCampaign list ID.', 'tickloom-signups' ) );
 		}
 		if ( 'brevo' === $provider->id() && ( ! Form_Config::id( $target['list_id'] ) || ( $target['double_opt_in']
 			&& ( empty( $creds['template_id'] ) || empty( $creds['redirection_url'] ) ) ) ) ) {
@@ -109,11 +124,22 @@ final class Connections {
 				$secret          = bin2hex( random_bytes( 32 ) );
 				$creds['secret'] = $secret;
 			}
-		} elseif ( in_array( $kind, array( 'mailchimp', 'mailerlite', 'brevo' ), true ) ) {
+		} elseif ( in_array( $kind, array_merge( self::SITE_CONFIRMATION, array( 'brevo' ) ), true ) ) {
 			$key = $creds['api_key'] ?? '';
 			if ( '' === $key || strlen( $key ) > 1024 || preg_match( '/[\x00-\x20\x7f]/', $key ) || ( 'mailchimp' === $kind && ! Mailchimp::base( $key ) ) ) {
 				throw new \InvalidArgumentException( esc_html__( 'Enter a valid API credential.', 'tickloom-signups' ) );
 			}
+		}
+		if ( in_array( $kind, array( 'activecampaign', 'sendy' ), true ) ) {
+			$base = $creds['base_url'] ?? '';
+			$base = 'activecampaign' === $kind ? Activecampaign::base( $base ) : Http_Client::https_base( $base );
+			if ( '' === $base ) {
+				throw new \InvalidArgumentException( esc_html__( 'Enter the HTTPS API URL for this account or installation.', 'tickloom-signups' ) );
+			}
+			$creds['base_url'] = $base;
+		}
+		if ( 'sendy' === $kind && ! empty( $creds['brand_id'] ) && ! Form_Config::id( $creds['brand_id'] ) ) {
+			throw new \InvalidArgumentException( esc_html__( 'Enter a numeric Sendy brand ID.', 'tickloom-signups' ) );
 		}
 		if ( 'brevo' === $kind ) {
 			$creds['template_id']     = Form_Config::id( $creds['template_id'] ?? 0 );
@@ -133,6 +159,17 @@ final class Connections {
 		);
 		update_option( self::OPTION, $records, false );
 		return array( $id, $secret );
+	}
+
+	/** Group forms by provider, account scope and destination, independent of API key rotation. */
+	public static function destination( Provider $provider, array $creds, string $list_id ): string {
+		$scope = match ( $provider->id() ) {
+			'mailchimp'      => Mailchimp::base( $creds['api_key'] ?? '' ),
+			'activecampaign' => Activecampaign::base( $creds['base_url'] ?? '' ),
+			'sendy'          => Http_Client::https_base( $creds['base_url'] ?? '' ),
+			default         => '',
+		};
+		return hash( 'sha256', $provider->id() . '|' . $scope . '|' . $list_id );
 	}
 
 	/** Refresh saved list names on explicit admin request. */

@@ -215,6 +215,8 @@ final class Admin_View {
 					<?php self::field( 'config[target][tags]', __( 'Mailchimp tags, separated by commas', 'tickloom-signups' ), implode( ', ', $form['target']['tags'] ), 'text', 2400 ); ?>
 					<div data-signup-doi><?php self::check( 'config[target][double_opt_in]', __( 'Request double opt-in (Mailchimp or Brevo)', 'tickloom-signups' ), $form['target']['double_opt_in'] ); ?></div>
 					<p class="description"><?php esc_html_e( 'MailerLite uses its account setting for API and integrations. For Brevo, add the template ID and confirmation URL to the connection.', 'tickloom-signups' ); ?></p>
+					<?php self::check( 'config[target][confirm_before_delivery]', __( 'Confirm by email before delivery', 'tickloom-signups' ), ! empty( $form['target']['confirm_before_delivery'] ) ); ?>
+					<p class="description"><?php esc_html_e( 'WordPress emails a confirmation link and waits for the recipient before contacting the list. Required for GetResponse, ActiveCampaign and Sendy, optional for Mailchimp and MailerLite. The configured success action becomes available after a new list membership is confirmed.', 'tickloom-signups' ); ?></p>
 				</section>
 				<section class="tickloom-signups-card">
 					<h2><?php esc_html_e( 'After submission', 'tickloom-signups' ); ?></h2>

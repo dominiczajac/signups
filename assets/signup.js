@@ -62,6 +62,7 @@
         const button = form.querySelector('.tickloom-signup__submit');
         const verification = form.querySelector('.tickloom-signup__challenge');
         const source = sourceOf(form);
+        const awaitingSiteConfirmation = form.dataset.confirmBeforeDelivery === '1';
         let tokenPromise, start, widget, challenge = '', busy = false, delivered = false, uuid, attempt = '';
 
         function prime() {
@@ -149,7 +150,7 @@
                     body: JSON.stringify({
                         form_id: id, token: ticket.token, submission_id: uuid, email,
                         first_name: values.get('first_name') || '', consents, source, page_url: pageUrl(),
-                        hp: values.get('hp') || '', turnstile: challenge,
+                        hp: values.get('hp') || '', turnstile: challenge, source_ticket: values.get('source_ticket') || '',
                     }),
                 });
                 message(response.message, response.action);
@@ -161,7 +162,7 @@
                 delivered = true;
                 form.reset();
                 form.dataset.complete = response.status;
-                markSubscriber(id);
+                if (!awaitingSiteConfirmation) markSubscriber(id);
                 const target = response.action?.type === 'redirect' && response.action.url
                     ? new URL(response.action.url, location.href) : null;
                 const redirectUrl = target?.origin === location.origin ? target.href : '';
@@ -172,7 +173,7 @@
                     hasAction: ['download','coupon','redirect'].includes(response.action?.type),
                     redirectUrl,
                 };
-                if (form.dataset.dataLayer === '1') {
+                if (!awaitingSiteConfirmation && form.dataset.dataLayer === '1') {
                     const target = pageWindow();
                     target.dataLayer = target.dataLayer || [];
                     if (Array.isArray(target.dataLayer)) target.dataLayer.push({
@@ -195,7 +196,7 @@
                 }
             }
         });
-        if (form.dataset.complete) markSubscriber(id);
+        if (form.dataset.complete && !awaitingSiteConfirmation) markSubscriber(id);
     }
     document.querySelectorAll('form.tickloom-signup').forEach(init);
 })();

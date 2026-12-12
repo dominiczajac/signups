@@ -15,24 +15,63 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Http_Client {
 	/** Return only the status and JSON needed for provider handling. */
 	public static function request( string $url, string $method = 'GET', array $headers = array(), ?array $payload = null, bool $allow_private = false, ?string $encoded = null ): array {
+		$body = null;
+		if ( null !== $payload || null !== $encoded ) {
+			$headers['Content-Type'] = 'application/json';
+			$body                    = $encoded ?? (string) wp_json_encode( $payload );
+		}
+		list( $code, $raw ) = self::exchange( $url, $method, $headers + array( 'Accept' => 'application/json' ), $body, $allow_private );
+		$data               = json_decode( $raw, true, 16 );
+		return array( $code, is_array( $data ) ? $data : array() );
+	}
+
+	/** Submit form fields to an API with text or JSON responses. */
+	public static function form( string $url, array $fields ): array {
+		return self::exchange(
+			$url,
+			'POST',
+			array( 'Content-Type' => 'application/x-www-form-urlencoded' ),
+			http_build_query( $fields ),
+			false
+		);
+	}
+
+	/** Validate the shape of an administrator-supplied HTTPS API base. */
+	public static function https_base( string $url ): string {
+		$parts = wp_parse_url( $url );
+		if ( ! $parts || 'https' !== ( $parts['scheme'] ?? '' ) || empty( $parts['host'] )
+			|| array_intersect( array( 'user', 'pass', 'query', 'fragment' ), array_keys( $parts ) )
+			|| ( isset( $parts['port'] ) && 443 !== $parts['port'] ) ) {
+			return '';
+		}
+		$host = strtolower( $parts['host'] );
+		$path = $parts['path'] ?? '';
+		if ( ! preg_match( '/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*$/D', $host )
+			|| ! preg_match( '~^(?:/[A-Za-z0-9_.-]+)*/?$~D', $path )
+			|| array_intersect( array( '.', '..' ), explode( '/', $path ) ) ) {
+			return '';
+		}
+		return 'https://' . $host . rtrim( $path, '/' );
+	}
+
+	/** Perform one bounded request without forwarding credentials to redirects. */
+	private static function exchange( string $url, string $method, array $headers, ?string $body, bool $allow_private ): array {
 		$args = array(
 			'method'              => $method,
 			'timeout'             => 5,
 			'redirection'         => 0,
 			'limit_response_size' => 262144,
 			'user-agent'          => 'TickloomSignups/' . TICKLOOM_SIGNUPS_VERSION . '; ' . home_url( '/' ),
-			'headers'             => $headers + array( 'Accept' => 'application/json' ),
+			'headers'             => $headers,
 		);
-		if ( null !== $payload || null !== $encoded ) {
-			$args['headers']['Content-Type'] = 'application/json';
-			$args['body']                    = $encoded ?? wp_json_encode( $payload );
+		if ( null !== $body ) {
+			$args['body'] = $body;
 		}
 		$response = $allow_private ? wp_remote_request( $url, $args ) : wp_safe_remote_request( $url, $args );
 		if ( is_wp_error( $response ) ) {
-			return array( 0, array() );
+			return array( 0, '' );
 		}
-		$data = json_decode( wp_remote_retrieve_body( $response ), true, 16 );
-		return array( (int) wp_remote_retrieve_response_code( $response ), is_array( $data ) ? $data : array() );
+		return array( (int) wp_remote_retrieve_response_code( $response ), wp_remote_retrieve_body( $response ) );
 	}
 
 	/** Normalize a list response for the editor. */

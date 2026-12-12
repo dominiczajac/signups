@@ -86,6 +86,33 @@ def exercise(browser, base, fixture, wp, report, out, password, page_cache=False
     assert len(count['consents'])==1 and count['consents'][0]['version_id']>0
     report('NO-JS', 'With JavaScript disabled and plain permalinks enabled, WordPress returned to the original form and displayed the signed success notice.')
 
+    verification = context(java_script_enabled=False)
+    verified = verification.new_page()
+    verified.goto(fixture['pages']['verification'], wait_until='domcontentloaded')
+    verified.get_by_label('Email', exact=True).fill('browser-doi@example.test')
+    verified.get_by_role('checkbox').check()
+    verified.get_by_role('button', name='Subscribe', exact=True).click()
+    expect(verified.locator('.tickloom-signup__status')).to_contain_text('Check your inbox')
+    expect(verified.get_by_text('AFTER-DOI', exact=True)).to_have_count(0)
+    assert wp('option', 'get', 'tickloom_signups_test_verified_deliveries') == '0'
+    receipt_url = verified.url
+    verify_script_context = context()
+    receipt = verify_script_context.new_page()
+    receipt.goto(receipt_url, wait_until='domcontentloaded')
+    assert receipt.evaluate("localStorage.getItem('tickloom.subscriber')") is None
+    verify_script_context.close()
+    link = wp('option', 'get', 'tickloom_signups_test_confirmation_url')
+    preview = verified.goto(link, wait_until='domcontentloaded')
+    assert 'no-store' in preview.headers['cache-control']
+    expect(verified.get_by_text('AFTER-DOI', exact=True)).to_have_count(0)
+    assert wp('option', 'get', 'tickloom_signups_test_verified_deliveries') == '0'
+    verified.get_by_role('button', name='Continue').click()
+    expect(verified.get_by_text('AFTER-DOI', exact=True)).to_be_visible()
+    verified.goto(link, wait_until='domcontentloaded')
+    verified.get_by_role('button', name='Continue').click()
+    assert wp('option', 'get', 'tickloom_signups_test_verified_deliveries') == '1'
+    report('SITE-DOI', 'The no-JS form and email-link GET withheld the offer and made no provider writes. Confirmation made one delivery and displayed the coupon. Reopening the link made no second delivery.')
+
     page.goto(base+'/wp-admin/admin.php?page=tickloom-signups&tab=log',wait_until='domcontentloaded')
     expect(page.get_by_role('heading',name='Submission log')).to_be_visible()
     expect(page.get_by_role('cell',name='Subscribed',exact=True)).to_have_count(2)
@@ -102,5 +129,5 @@ def exercise(browser, base, fixture, wp, report, out, password, page_cache=False
     js = visitor.request.get(base+'/wp-content/plugins/tickloom-signups/assets/signup.js').body()
     assert len(gzip.compress(js)) < 10000
     report('FRONTEND-ASSETS', f'The form script is {len(gzip.compress(js))} gzip bytes and is absent on a page without a form.')
-    for ctx in (ac,visitor,without_js):
+    for ctx in (ac,visitor,without_js,verification):
         ctx.close()

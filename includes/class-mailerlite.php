@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** MailerLite subscriber and group support. */
-final class Mailerlite implements Provider {
+final class Mailerlite implements Membership_Provider {
 
 	public function id(): string {
 		return 'mailerlite';
@@ -37,6 +37,26 @@ final class Mailerlite implements Provider {
 	public function lists( array $creds ): array {
 		list( $code, $response ) = $this->call( $creds, '/groups?limit=100' );
 		return 200 === $code ? Http_Client::names( (array) ( $response['data'] ?? array() ) ) : array();
+	}
+
+	/** Check exact group membership when the account performs its own opt-in. */
+	public function membership( array $creds, Subscriber $subscriber, Target $target ): Result {
+		list( $code, $body ) = $this->call( $creds, '/subscribers/' . rawurlencode( $subscriber->email ) );
+		if ( 404 === $code ) {
+			return new Result( 'unlisted' );
+		}
+		if ( 200 !== $code ) {
+			return Result::http( $code );
+		}
+		$groups = array_map( 'strval', array_column( (array) ( $body['data']['groups'] ?? array() ), 'id' ) );
+		if ( ! in_array( $target->list_id, $groups, true ) ) {
+			return new Result( 'unlisted' );
+		}
+		return match ( $body['data']['status'] ?? '' ) {
+			'active'      => new Result( 'already_subscribed' ),
+			'unconfirmed' => new Result( 'pending_confirmation' ),
+			default       => new Result( 'permanent_error', 'suppressed_contact' ),
+		};
 	}
 
 	public function subscribe( array $creds, Subscriber $subscriber, Target $target ): Result {
@@ -67,7 +87,7 @@ final class Mailerlite implements Provider {
 		}
 		return match ( $created['data']['status'] ?? '' ) {
 			'active'      => $result,
-			'unconfirmed' => new Result( 'pending_confirmation' ),
+			'unconfirmed' => new Result( 'pending_confirmation', $target->verified ? 'awaiting_membership' : '' ),
 			default       => new Result( 'permanent_error', 'unconfirmed_delivery' ),
 		};
 	}

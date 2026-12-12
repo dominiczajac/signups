@@ -26,7 +26,7 @@ final class Privacy {
 		wp_add_privacy_policy_content(
 			'Tickloom Signups',
 			wpautop(
-				esc_html__( 'When you submit a signup form, we send the email address, optional first name and configured signup details to our selected email service or webhook. We keep a local submission record with the date, delivery status, consent statement version and a keyed email hash. We store the email address locally in encrypted form only when enabled. The site may remember a submitted form in your browser. If enabled, Cloudflare Turnstile verifies the submission, and our tag manager can receive signup events without names or email addresses. Review the services and retention period configured for this site.', 'tickloom-signups' )
+				esc_html__( 'When you submit a signup form, we send the email address, optional first name and configured signup details to our selected email service or webhook. If the site sends a confirmation link first, these details are temporarily encrypted and sent to the email service after confirmation. The link expires after two days and scheduled cleanup removes expired contact details. We keep a local submission record with the date, delivery status, consent statement version and a keyed email hash. Long-term storage of the encrypted address is optional. The site may remember a submitted form in your browser. If enabled, Cloudflare Turnstile verifies the submission, and our tag manager can receive signup events without names or email addresses. Review the services and retention period configured for this site.', 'tickloom-signups' )
 			)
 		);
 	}
@@ -91,6 +91,7 @@ final class Privacy {
 	/** Remove the local identifying fields and keep the anonymous consent record. */
 	public static function erase( string $email ): array {
 		$hmac = Secrets::email_hmac( $email );
+		Confirmation_Store::erase( $hmac );
 		$rows = Storage::rows( array( 'email_hmac' => $hmac ), 0, 50 );
 		$done = 0;
 		foreach ( $rows as $row ) {

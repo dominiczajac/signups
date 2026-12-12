@@ -16,8 +16,8 @@ final class Storage {
 
 	public const VERSION_OPTION = 'tickloom_signups_db_version';
 	public const CRON           = 'tickloom_signups_daily';
-	private const VERSION       = '1';
-	public const STATUSES       = array( 'queued', 'subscribed', 'pending_confirmation', 'already_subscribed', 'failed', 'erased' );
+	private const VERSION       = '2';
+	public const STATUSES       = array( 'queued', 'subscribed', 'pending_confirmation', 'already_subscribed', 'confirmed', 'accepted_unverified', 'failed', 'erased' );
 
 	/** Submission table for the current site. */
 	public static function log_table(): string {
@@ -41,11 +41,13 @@ final class Storage {
 		if ( ! wp_next_scheduled( self::CRON ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CRON );
 		}
+		Confirmation::schedule();
 	}
 
 	/** Clear this site's event on deactivation. */
 	public static function deactivate(): void {
 		wp_clear_scheduled_hook( self::CRON );
+		wp_clear_scheduled_hook( Confirmation::CHECK );
 	}
 
 	/** Apply the current table schema. */
@@ -95,6 +97,7 @@ final class Storage {
 				UNIQUE KEY form_consent_text (form_id,consent_key,text_hash)
 			) $charset;"
 		);
+		Confirmation_Store::install();
 		update_option( self::VERSION_OPTION, self::VERSION, false );
 	}
 
@@ -130,6 +133,35 @@ final class Storage {
 		return (array) $wpdb->get_row(
 			$wpdb->prepare( 'SELECT * FROM %i WHERE form_id=%d AND submission_id=%s LIMIT 1', self::log_table(), $form, $uuid ),
 			ARRAY_A
+		);
+	}
+
+	/** Read a private log entry for its confirmation handler. */
+	public static function entry( int $id ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Load the consent reference of a claimed confirmation.
+		return (array) $wpdb->get_row(
+			$wpdb->prepare( 'SELECT * FROM %i WHERE id=%d', self::log_table(), $id ),
+			ARRAY_A
+		);
+	}
+
+	/** Advance the private report while keeping the masked public replay response. */
+	public static function confirmation_result( int $id, string $status, string $code ): void {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- A privacy-erased or completed entry cannot be reopened by a delayed result.
+		$wpdb->update(
+			self::log_table(),
+			array(
+				'status'     => $status,
+				'last_error' => '' === $code ? null : $code,
+			),
+			array(
+				'id'     => $id,
+				'status' => 'pending_confirmation',
+			),
+			array( '%s', '%s' ),
+			array( '%d', '%s' )
 		);
 	}
 
@@ -270,8 +302,10 @@ final class Storage {
 	/** Apply the site's retention window. */
 	public static function retention(): void {
 		global $wpdb;
-		$days = max( 1, min( 730, (int) Settings::get()['retention_days'] ) );
+		$days   = max( 1, min( 730, (int) Settings::get()['retention_days'] ) );
+		$cutoff = gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Delete expired plugin rows via the created_at index.
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE created_at < %s', self::log_table(), gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) ) );
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE created_at < %s', self::log_table(), $cutoff ) );
+		Confirmation_Store::retention( $cutoff );
 	}
 }

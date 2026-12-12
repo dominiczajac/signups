@@ -171,6 +171,9 @@ final class Form_Config {
 			'tags'          => array_values( array_unique( array_filter( array_map( static fn( $tag ) => self::text( $tag, 80 ), array_slice( $tags, 0, 20 ) ), 'strlen' ) ) ),
 			'double_opt_in' => self::enabled( $target['double_opt_in'] ?? false ),
 		);
+		if ( self::enabled( $target['confirm_before_delivery'] ?? false ) ) {
+			$out['target']['confirm_before_delivery'] = true;
+		}
 
 		$action         = $success['type'] ?? 'message';
 		$out['success'] = array(

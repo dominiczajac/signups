@@ -14,6 +14,7 @@ function tickloom_signups_clean_site(): void {
 	global $wpdb;
 	$settings = get_option( 'tickloom_signups_settings', array() );
 	wp_clear_scheduled_hook( 'tickloom_signups_daily' );
+	wp_clear_scheduled_hook( 'tickloom_signups_verify_membership' );
 	if ( empty( $settings['delete_on_uninstall'] ) ) {
 		return;
 	}
@@ -32,7 +33,7 @@ function tickloom_signups_clean_site(): void {
 		}
 		$batch = count( $ids );
 	} while ( 100 === $batch );
-	foreach ( array( 'tickloom_signups_log', 'tickloom_signups_consent_versions' ) as $suffix ) {
+	foreach ( array( 'tickloom_signups_log', 'tickloom_signups_consent_versions', 'tickloom_signups_confirmations' ) as $suffix ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- Drop only this site's plugin-owned tables after explicit cleanup opt-in.
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . $suffix ) );
 	}

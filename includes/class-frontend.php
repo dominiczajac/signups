@@ -69,7 +69,11 @@ final class Frontend {
 		if ( ! $config || empty( Connections::all()[ $config['connection_id'] ] ) ) {
 			return '';
 		}
-		$source = in_array( $source, array( 'block', 'shortcode', 'popup', 'bar', 'auto' ), true ) ? $source : 'shortcode';
+		$source        = in_array( $source, array( 'block', 'shortcode', 'popup', 'bar', 'auto' ), true ) ? $source : 'shortcode';
+		$confirm       = ! empty( $config['target']['confirm_before_delivery'] );
+		$revision      = Form_Config::revision( $config );
+		$source_ticket = $confirm && $source_id && in_array( $source, array( 'popup', 'bar' ), true )
+			? Token::source( $id, $revision, $source, $source_id, time() + 2 * HOUR_IN_SECONDS ) : '';
 		wp_enqueue_style( SLUG );
 		wp_enqueue_script( SLUG );
 
@@ -92,6 +96,10 @@ final class Frontend {
 			data-token-url="<?php echo esc_url( wp_make_link_relative( rest_url( Submit::API . '/token' ) ) ); ?>"
 			data-submit-url="<?php echo esc_url( wp_make_link_relative( rest_url( Submit::API . '/submit' ) ) ); ?>"
 			data-data-layer="<?php echo esc_attr( $opts['data_layer'] ? '1' : '0' ); ?>"
+			<?php
+			if ( $confirm ) :
+				?>
+				data-confirm-before-delivery="1"<?php endif; ?>
 			data-download="<?php echo esc_attr__( 'Download your file', 'tickloom-signups' ); ?>"
 			data-error="<?php echo esc_attr__( 'The signup could not be completed. Try again in a moment.', 'tickloom-signups' ); ?>"
 			data-verification="<?php echo esc_attr__( 'Complete the verification and try again.', 'tickloom-signups' ); ?>"
@@ -101,10 +109,13 @@ final class Frontend {
 				data-complete="<?php echo esc_attr( $success['status'] ); ?>"<?php endif; ?>>
 			<input type="hidden" name="action" value="tickloom_signups_submit">
 			<input type="hidden" name="form_id" value="<?php echo esc_attr( (string) $id ); ?>">
-			<input type="hidden" name="revision" value="<?php echo esc_attr( Form_Config::revision( $config ) ); ?>">
+			<input type="hidden" name="revision" value="<?php echo esc_attr( $revision ); ?>">
 			<input type="hidden" name="return_to" value="<?php echo esc_url( $return ); ?>">
 			<input type="hidden" name="source_type" value="<?php echo esc_attr( $source ); ?>">
 			<input type="hidden" name="source_id" value="<?php echo esc_attr( (string) $source_id ); ?>">
+			<?php if ( '' !== $source_ticket ) : ?>
+				<input type="hidden" name="source_ticket" value="<?php echo esc_attr( $source_ticket ); ?>">
+			<?php endif; ?>
 			<div class="tickloom-signup__fields">
 				<div class="tickloom-signup__email">
 					<label for="<?php echo esc_attr( $element . '-email' ); ?>"><?php echo esc_html( $config['fields']['email']['label'] ); ?></label>
@@ -178,6 +189,9 @@ final class Frontend {
 		$now = time();
 		if ( $form !== $id || $until < $now || $until > $now + 180 || ! preg_match( '/^[a-z_]{1,30}$/D', $code )
 			|| ! preg_match( '/^[a-f0-9]{64}$/D', $sig ) || ! hash_equals( Token::receipt( $id, $code, $until ), $sig ) ) {
+			return array();
+		}
+		if ( 'subscribed' === $code && ! empty( $config['target']['confirm_before_delivery'] ) ) {
 			return array();
 		}
 		return in_array( $code, array( 'subscribed', 'pending_confirmation' ), true )
