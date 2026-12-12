@@ -21,7 +21,7 @@ $base['success']['coupon_text'] = 'STUDIO20';
 $block_id = Forms::save( 0, 'Studio signup', 'publish', $base );
 $shortcode_id = Forms::save( 0, 'Studio shortcode signup', 'publish', $base );
 $confirm = $base;
-list( $confirm['connection_id'] ) = Connections::save( '', 'mailchimp', 'Verification fixture', array( 'api_key' => 'browser-fixture-us90' ) );
+list( $confirm['connection_id'] ) = Connections::save( '', 'mailchimp', 'Verification fixture', array( 'api_key' => 'browserfixture-us90' ) );
 $confirm['target']['list_id'] = 'browser-audience';
 $confirm['target']['confirm_before_delivery'] = true;
 $confirm['success']['coupon_text'] = 'AFTER-DOI';

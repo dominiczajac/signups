@@ -73,8 +73,11 @@ final class Connections {
 		if ( ! $verify && in_array( $provider->id(), self::REQUIRE_SITE_CONFIRMATION, true ) ) {
 			throw new \InvalidArgumentException( esc_html__( 'Enable confirmation before delivery for this connection.', 'tickloom-signups' ) );
 		}
-		if ( 'activecampaign' === $provider->id() && (string) Form_Config::id( $target['list_id'] ) !== $target['list_id'] ) {
-			throw new \InvalidArgumentException( esc_html__( 'Enter a numeric ActiveCampaign list ID.', 'tickloom-signups' ) );
+		if ( 'activecampaign' === $provider->id() ) {
+			$list_id = Form_Config::id( $target['list_id'] );
+			if ( ! $list_id || (string) $list_id !== $target['list_id'] ) {
+				throw new \InvalidArgumentException( esc_html__( 'Enter a numeric ActiveCampaign list ID.', 'tickloom-signups' ) );
+			}
 		}
 		if ( 'brevo' === $provider->id() && ( ! Form_Config::id( $target['list_id'] ) || ( $target['double_opt_in']
 			&& ( empty( $creds['template_id'] ) || empty( $creds['redirection_url'] ) ) ) ) ) {

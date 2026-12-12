@@ -228,6 +228,7 @@ final class Confirmation {
 				'tickloom_signups_confirmed',
 				hash_hmac( 'sha256', 'confirmed:' . $id, Secrets::site_key() ),
 				array(
+					'log_id'       => $id,
 					'form_id'      => (int) $entry['form_id'],
 					'source'       => array(
 						'type' => $entry['source_type'],

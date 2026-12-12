@@ -38,7 +38,8 @@ add_filter(
 add_filter(
 	'pre_wp_mail',
 	static function ( $pre, $args ) {
-		if ( 'browser-doi@example.test' !== ( $args['to'] ?? '' ) || ! preg_match( '~https?://\S+/wp-admin/admin-post\.php\?action=tickloom_signups_confirm&key=[a-f0-9]{64}~', $args['message'], $match ) ) {
+		if ( ! in_array( 'browser-doi@example.test', (array) ( $args['to'] ?? array() ), true )
+			|| ! preg_match( '~https?://\S+/wp-admin/admin-post\.php\?action=tickloom_signups_confirm&key=[a-f0-9]{64}~', $args['message'], $match ) ) {
 			return $pre;
 		}
 		update_option( 'tickloom_signups_test_confirmation_url', $match[0], false );
