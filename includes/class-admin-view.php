@@ -39,15 +39,34 @@ final class Admin_View {
 						><?php echo esc_html( $label ); ?></a>
 				<?php endforeach; ?>
 			</nav>
-			<?php
-			match ( $tab ) {
-				'connections' => self::connections(),
-				'log' => self::log(),
-				'settings' => self::settings(),
-				'troubleshooting' => self::diagnostics(),
-				default => self::forms(),
-			};
+			<div class="tickloom-signups-layout">
+				<div class="tickloom-signups-main">
+					<?php
+					if ( 'forms' === $tab && ! $flash ) {
+						Admin_Suite::review();
+					}
+					match ( $tab ) {
+						'connections' => self::connections(),
+						'log' => self::log(),
+						'settings' => self::settings(),
+						'troubleshooting' => self::diagnostics(),
+						default => self::forms(),
+					};
+					Admin_Suite::review_links();
 		?>
+				</div>
+				<aside class="tickloom-signups-sidebar" aria-label="<?php esc_attr_e( 'Signups sidebar', 'tickloom-signups' ); ?>">
+					<?php
+					if ( 'forms' === $tab ) {
+						$id = Form_Config::id( Admin::query( 'edit' ) );
+						if ( ( $id && Forms::post( $id ) ) || ( ! $id && Admin::query( 'new' ) ) ) {
+							self::preview( $id );
+						}
+					}
+					Admin_Suite::companions();
+					?>
+				</aside>
+			</div>
 		</div>
 		<?php
 	}
@@ -155,8 +174,20 @@ final class Admin_View {
 		<p><a href="<?php echo esc_url( Admin::url() ); ?>"><?php esc_html_e( 'Back to forms', 'tickloom-signups' ); ?></a></p>
 		<div class="tickloom-signups-editor" data-signup-editor>
 			<?php self::open(); ?>
+				<?php
+				Admin_Suite::tabs(
+					array(
+						'tickloom-signups-fields'     => __( 'Form fields', 'tickloom-signups' ),
+						'tickloom-signups-appearance' => __( 'Appearance', 'tickloom-signups' ),
+						'tickloom-signups-consents'   => __( 'Consents', 'tickloom-signups' ),
+						'tickloom-signups-delivery'   => __( 'Delivery', 'tickloom-signups' ),
+						'tickloom-signups-success'    => __( 'After submission', 'tickloom-signups' ),
+						'tickloom-signups-antispam'   => __( 'Spam protection', 'tickloom-signups' ),
+					)
+				);
+				?>
 				<input type="hidden" name="form_id" value="<?php echo esc_attr( (string) $id ); ?>">
-				<section class="tickloom-signups-card">
+				<section id="tickloom-signups-fields" class="tickloom-signups-card" data-tickloom-panel>
 					<h2><?php esc_html_e( 'Form fields', 'tickloom-signups' ); ?></h2>
 					<?php
 					self::field( 'title', __( 'Form name', 'tickloom-signups' ), $post ? $post->post_title : '' );
@@ -177,7 +208,7 @@ final class Admin_View {
 					);
 					?>
 				</section>
-				<section class="tickloom-signups-card">
+				<section id="tickloom-signups-consents" class="tickloom-signups-card" data-tickloom-panel>
 					<h2><?php esc_html_e( 'Consents', 'tickloom-signups' ); ?></h2>
 					<p><?php esc_html_e( 'Published forms need at least one required consent. A changed statement creates a new consent version.', 'tickloom-signups' ); ?></p>
 					<?php
@@ -198,7 +229,7 @@ final class Admin_View {
 						</details>
 					<?php endfor; ?>
 				</section>
-				<section class="tickloom-signups-card">
+				<section id="tickloom-signups-delivery" class="tickloom-signups-card" data-tickloom-panel>
 					<h2><?php esc_html_e( 'Delivery', 'tickloom-signups' ); ?></h2>
 					<?php self::select( 'config[connection_id]', __( 'Connection', 'tickloom-signups' ), $choices, $selected ); ?>
 					<label class="tickloom-signups-field"><span><?php esc_html_e( 'Audience, group or list ID', 'tickloom-signups' ); ?></span>
@@ -218,7 +249,7 @@ final class Admin_View {
 					<?php self::check( 'config[target][confirm_before_delivery]', __( 'Confirm by email before delivery', 'tickloom-signups' ), ! empty( $form['target']['confirm_before_delivery'] ) ); ?>
 					<p class="description"><?php esc_html_e( 'WordPress emails a confirmation link and waits for the recipient before contacting the list. Required for GetResponse, ActiveCampaign and Sendy, optional for Mailchimp and MailerLite. The configured success action becomes available after a new list membership is confirmed.', 'tickloom-signups' ); ?></p>
 				</section>
-				<section class="tickloom-signups-card">
+				<section id="tickloom-signups-success" class="tickloom-signups-card" data-tickloom-panel>
 					<h2><?php esc_html_e( 'After submission', 'tickloom-signups' ); ?></h2>
 					<?php
 					self::select(
@@ -239,8 +270,8 @@ final class Admin_View {
 					self::check( 'config[success][close_container]', __( 'Close a linked popup or bar after signup', 'tickloom-signups' ), $form['success']['close_container'] );
 					?>
 				</section>
-				<section class="tickloom-signups-card">
-					<h2><?php esc_html_e( 'Appearance and spam protection', 'tickloom-signups' ); ?></h2>
+				<section id="tickloom-signups-appearance" class="tickloom-signups-card" data-tickloom-panel>
+					<h2><?php esc_html_e( 'Appearance', 'tickloom-signups' ); ?></h2>
 					<?php
 					foreach ( array(
 						'accent' => __( 'Button color', 'tickloom-signups' ),
@@ -255,6 +286,11 @@ final class Admin_View {
 					<?php endforeach; ?>
 					<?php
 					self::field( 'config[style][radius]', __( 'Corner radius in pixels', 'tickloom-signups' ), $form['style']['radius'], 'number' );
+					?>
+				</section>
+				<section id="tickloom-signups-antispam" class="tickloom-signups-card" data-tickloom-panel>
+					<h2><?php esc_html_e( 'Spam protection', 'tickloom-signups' ); ?></h2>
+					<?php
 					self::check( 'config[antispam][honeypot]', __( 'Enable the honeypot', 'tickloom-signups' ), $form['antispam']['honeypot'] );
 					self::field( 'config[antispam][min_seconds]', __( 'Minimum seconds before submitting', 'tickloom-signups' ), $form['antispam']['min_seconds'], 'number' );
 					self::check( 'config[antispam][turnstile]', __( 'Require Cloudflare Turnstile', 'tickloom-signups' ), $form['antispam']['turnstile'] );
@@ -263,7 +299,16 @@ final class Admin_View {
 				<p><button class="button button-primary" name="command" value="publish"><?php echo esc_html( $post && 'publish' === $post->post_status ? __( 'Save form', 'tickloom-signups' ) : __( 'Publish form', 'tickloom-signups' ) ); ?></button>
 				<button class="button" name="command" value="save_draft"><?php esc_html_e( 'Save as draft', 'tickloom-signups' ); ?></button></p>
 			</form>
-			<aside class="tickloom-signups-card tickloom-signups-preview">
+		</div>
+		<?php
+	}
+
+	/** Keep the live preview and embed code alongside the editor tabs. */
+	private static function preview( int $id ): void {
+		$form = Forms::config( $id );
+		$form = $form ? $form : Form_Config::defaults();
+		?>
+			<section class="tickloom-signups-card tickloom-signups-preview">
 				<h2><?php esc_html_e( 'Live preview', 'tickloom-signups' ); ?></h2>
 				<div data-preview>
 					<div data-preview-field="email"><label for="tickloom-preview-email"><?php echo esc_html( $form['fields']['email']['label'] ); ?></label><input id="tickloom-preview-email" type="email" placeholder="<?php echo esc_attr( $form['fields']['email']['placeholder'] ); ?>"></div>
@@ -282,8 +327,7 @@ final class Admin_View {
 					<button type="button" class="button" data-copy><?php esc_html_e( 'Copy shortcode', 'tickloom-signups' ); ?></button>
 					<p role="status" data-copy-status data-copied="<?php esc_attr_e( 'Shortcode copied.', 'tickloom-signups' ); ?>"></p>
 				<?php endif; ?>
-			</aside>
-		</div>
+			</section>
 		<?php
 	}
 
@@ -388,6 +432,7 @@ final class Admin_View {
 
 	/** Render the filtered WordPress log table. */
 	private static function log(): void {
+		Admin_Suite::observe_delivery_log();
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 		require_once __DIR__ . '/class-log-table.php';
 		$filter = Admin::filters(

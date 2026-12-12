@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 require_once __DIR__ . '/class-admin-view.php';
+require_once __DIR__ . '/class-admin-suite.php';
 
 /** Authentication boundary for site administration. */
 final class Admin {
@@ -21,6 +22,7 @@ final class Admin {
 	public static function register(): void {
 		add_action( 'admin_menu', array( self::class, 'menu' ) );
 		add_action( 'admin_post_tickloom_signups_manage', array( self::class, 'action' ) );
+		Admin_Suite::register();
 	}
 
 	/** Add the dedicated editor and screens. */
@@ -31,6 +33,9 @@ final class Admin {
 			static function (): void {
 				wp_enqueue_style( SLUG . '-admin', plugins_url( 'assets/admin.css', FILE ), array(), TICKLOOM_SIGNUPS_VERSION );
 				wp_enqueue_script( SLUG . '-admin', plugins_url( 'assets/admin.js', FILE ), array(), TICKLOOM_SIGNUPS_VERSION, true );
+				if ( in_array( self::query( 'tab' ), array( '', 'forms' ), true ) && ( self::query( 'edit' ) || self::query( 'new' ) ) ) {
+					wp_enqueue_script( SLUG . '-admin-tabs', plugins_url( 'assets/admin-tabs.js', FILE ), array(), TICKLOOM_SIGNUPS_VERSION, true );
+				}
 			}
 		);
 	}

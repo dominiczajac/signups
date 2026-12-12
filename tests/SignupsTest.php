@@ -7,6 +7,7 @@ use Tickloom\Signups\Form_Config;
 use Tickloom\Signups\Forms;
 use Tickloom\Signups\Http_Client;
 use Tickloom\Signups\Privacy;
+use Tickloom\Signups\Review_State;
 use Tickloom\Signups\Secrets;
 use Tickloom\Signups\Settings;
 use Tickloom\Signups\Storage;
@@ -14,6 +15,64 @@ use Tickloom\Signups\Submit;
 use Tickloom\Signups\Token;
 
 final class SignupsTest extends WP_UnitTestCase {
+	public function test_review_qualification_and_shared_clock(): void {
+		require_once dirname( __DIR__ ) . '/includes/class-review-state.php';
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$original = get_current_user_id();
+		wp_set_current_user( $admin );
+		try {
+			Review_State::observe_delivery_log();
+			$this->assertFalse( get_user_option( Review_State::KEY, $admin ) );
+			$this->assertSame( 0, Review_State::reserve() );
+			$log = Storage::claim( array(
+				'form' => 1,
+				'uuid' => wp_generate_uuid4(),
+				'connection' => '',
+				'source' => array( 'type' => 'shortcode', 'id' => 0 ),
+				'email_hmac' => '',
+				'email_enc' => '',
+				'versions' => array(),
+				'page_url' => '',
+			) );
+			Storage::finish( $log, 'subscribed', '', array() );
+			Review_State::observe_delivery_log();
+			$this->assertSame( array( 'used_at' ), array_keys( get_user_option( Review_State::KEY, $admin ) ) );
+			$this->assertSame( 0, Review_State::reserve() );
+			$used = time() - 8 * DAY_IN_SECONDS;
+			update_user_option( $admin, Review_State::KEY, array( 'used_at' => $used ) );
+			Review_State::observe_delivery_log();
+			$this->assertSame( $used, get_user_option( Review_State::KEY, $admin )['used_at'] );
+			$clock_key = 'tickloom_review_prompt_clock_v2';
+			$shared = array( 'last_shown' => time() - 15 * DAY_IN_SECONDS );
+			update_user_option( $admin, $clock_key, $shared );
+			$this->assertSame( 0, Review_State::reserve(), 'A companion used the shared 30-day slot.' );
+			update_user_option( $admin, $clock_key, $shared + array( 'confirmed' => true ) );
+			update_user_option( $admin, 'tickloom_popups_review_prompt', (string) ( time() + DAY_IN_SECONDS ) );
+			$this->assertSame( 0, Review_State::reserve(), 'A legacy companion snooze still applies.' );
+			delete_user_option( $admin, 'tickloom_popups_review_prompt' );
+			$this->assertSame( 1, Review_State::reserve() );
+			$this->assertSame( 0, Review_State::reserve(), 'An ignored card does not repeat.' );
+			$this->assertTrue( Review_State::respond( 'later' ) );
+			$state = get_user_option( Review_State::KEY, $admin );
+			$this->assertGreaterThan( time() + 29 * DAY_IN_SECONDS, $state['remind_at'] );
+			$this->assertTrue( Review_State::respond( 'later' ) );
+			$this->assertSame( $state, get_user_option( Review_State::KEY, $admin ) );
+			$this->assertSame( 0, Review_State::reserve() );
+			$state['remind_at'] = time() - 1;
+			update_user_option( $admin, Review_State::KEY, $state );
+			update_user_option( $admin, $clock_key, array( 'last_shown' => time() - 31 * DAY_IN_SECONDS ) );
+			$this->assertSame( 2, Review_State::reserve() );
+			$this->assertTrue( Review_State::respond( 'already' ) );
+			$this->assertTrue( get_user_option( $clock_key, $admin )['confirmed'] );
+			$this->assertSame( 'reviewed', get_user_option( Review_State::KEY, $admin )['preference'] );
+			$this->assertSame( 0, Review_State::reserve() );
+			wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+			$this->assertSame( 0, Review_State::reserve(), 'A second admin has a separate history.' );
+		} finally {
+			wp_set_current_user( $original );
+		}
+	}
+
 	public function test_token_validation(): void {
 		tickloom_test_tokens( array( $this, 'assertTrue' ) );
 	}

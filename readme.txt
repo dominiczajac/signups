@@ -107,9 +107,14 @@ Compatible Tickloom Popups and Promo Bars versions can display a published form 
 
 Confirmed and accepted logs are kept for 90 days by default. Failed and unverified attempts are deleted after seven days or sooner if the site's retention setting is shorter. Physical deletion uses WordPress scheduled jobs. Deactivation clears the scheduled event. Enable uninstall cleanup if you want to delete site data when uninstalling.
 
+= When does Signups ask for a review? =
+
+The form list may show a review card at least seven days after you first visit the submission log with a successful delivery. Tickloom stores this preference locally for each administrator and site. Compatible Tickloom versions share a 30-day interval between automatic cards, shortened to 14 days after you select Already reviewed for any companion plugin. Older companion releases still manage their own dashboard notices.
+
 == Changelog ==
 
 = 1.1.0 =
+* Organize the editor into tabs, add companion banners to the sidebar, and share the Tickloom review schedule.
 * Minimize browser storage and page context by default, shorten failed-attempt retention, and improve Privacy Tools.
 * Protect data with a deployment key and keep distinct mailboxes separate in local privacy records.
 * Add GetResponse, ActiveCampaign and self-hosted Sendy connections.

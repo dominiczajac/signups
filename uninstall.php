@@ -18,6 +18,8 @@ function tickloom_signups_clean_site(): void {
 	if ( empty( $settings['delete_on_uninstall'] ) ) {
 		return;
 	}
+	require_once __DIR__ . '/includes/class-review-state.php';
+	\Tickloom\Signups\Review_State::clean();
 	do {
 		// phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Bounded uninstall pass.
 		$ids = get_posts(

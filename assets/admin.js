@@ -39,7 +39,7 @@
     const editor = document.querySelector('[data-signup-editor]');
     if (editor) {
         const form = editor.querySelector('form');
-        const preview = editor.querySelector('[data-preview]');
+        const preview = parent.querySelector('[data-preview]');
         const value = name => form.elements.namedItem('config[' + name + ']')?.value || '';
         function render() {
             const email = preview.querySelector('[data-preview-field=email]');
@@ -77,5 +77,9 @@
         } finally {
             probe.disabled = false;
         }
+    });
+    window.addEventListener('pageshow', event => {
+        const card = event.persisted && parent?.querySelector('[data-tickloom-review-card]');
+        if (card) card.hidden = true;
     });
 })();

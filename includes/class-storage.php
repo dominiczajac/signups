@@ -344,6 +344,13 @@ final class Storage {
 		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE ' . $where, $values ) );
 	}
 
+	/** Qualify an admin log visit without reading any subscriber details. */
+	public static function has_delivered_signup(): bool {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Only existence of a successful delivery is needed.
+		return '1' === (string) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i WHERE status IN ('subscribed','confirmed') LIMIT 1", self::log_table() ) );
+	}
+
 	/** Load recent rows for the private log table, CSV and Privacy API. */
 	public static function rows( array $filter, int $offset, int $limit ): array {
 		global $wpdb;
