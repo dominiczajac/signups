@@ -56,8 +56,8 @@ final class Secrets {
 			$key = TICKLOOM_SIGNUPS_DATA_KEY;
 			return is_string( $key ) && preg_match( '/^[a-f0-9]{64}$/Di', $key ) && count( array_unique( str_split( strtolower( $key ) ) ) ) >= 8 ? hex2bin( $key ) : '';
 		}
-		// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction -- Compare the WordPress core placeholder in its own text domain.
-		$core_placeholder = translate( 'put your unique phrase here' );
+		// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction,WordPress.WP.I18n.TextDomainMismatch -- Compare the WordPress core placeholder in its own text domain.
+		$core_placeholder = translate( 'put your unique phrase here', 'default' );
 		$auth             = defined( 'AUTH_KEY' ) ? AUTH_KEY : '';
 		$secure           = defined( 'SECURE_AUTH_KEY' ) ? SECURE_AUTH_KEY : '';
 		foreach ( array( $auth, $secure ) as $value ) {
