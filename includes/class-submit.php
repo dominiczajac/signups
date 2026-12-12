@@ -82,9 +82,10 @@ final class Submit {
 		$now = time();
 		return new \WP_REST_Response(
 			array(
-				'token'       => Token::issue( $id, $revision, $now ),
-				'issued_at'   => $now,
-				'min_seconds' => $config['antispam']['min_seconds'],
+				'token'        => Token::issue( $id, $revision, $now ),
+				'issued_at'    => $now,
+				'min_seconds'  => $config['antispam']['min_seconds'],
+				'page_context' => self::needs_page_context( $config ),
 			)
 		);
 	}
@@ -95,9 +96,12 @@ final class Submit {
 		if ( ( null !== $origin && '' === Settings::same_site( $origin ) ) || strlen( $request->get_body() ) > 16384 ) {
 			return new \WP_REST_Response( self::error( 'invalid_request' ), 400 );
 		}
-		$data   = $request->get_json_params();
-		$result = self::run( is_array( $data ) ? $data : array(), false );
-		$status = 'error' !== $result['status'] ? 200 : match ( $result['code'] ) {
+		$data                          = $request->get_json_params();
+		$result                        = self::run( is_array( $data ) ? $data : array(), false );
+		$opts                          = Settings::get();
+		$result['remember_subscriber'] = (bool) $opts['remember_subscriber'];
+		$result['data_layer']          = (bool) $opts['data_layer'];
+		$status                        = 'error' !== $result['status'] ? 200 : match ( $result['code'] ) {
 			'rate_limited' => 429,
 			'unavailable'  => 404,
 			'stale_form', 'in_progress' => 409,
@@ -105,6 +109,12 @@ final class Submit {
 			default         => 422,
 		};
 		return new \WP_REST_Response( $result, $status );
+	}
+
+	private static function needs_page_context( array $config ): bool {
+		$settings = Settings::get();
+		$provider = Connections::all()[ $config['connection_id'] ]['provider'] ?? '';
+		return $settings['store_page_context'] || ( $settings['webhook_page_context'] && 'webhook' === $provider );
 	}
 
 	/** Return only translated code-owned messages. */
@@ -227,9 +237,8 @@ final class Submit {
 		if ( ! is_string( $mail ) || strlen( $mail ) > 254 || ! is_email( trim( $mail ) ) ) {
 			return self::error( 'invalid_email' );
 		}
-		list( $local, $domain ) = explode( '@', trim( $mail ), 2 );
-		$mail                   = $local . '@' . strtolower( $domain );
-		$name                   = $config['fields']['first_name']['enabled'] ? Form_Config::text( $data['first_name'] ?? '', 100 ) : '';
+		$mail = Secrets::canonical_email( $mail );
+		$name = $config['fields']['first_name']['enabled'] ? Form_Config::text( $data['first_name'] ?? '', 100 ) : '';
 		if ( $config['fields']['first_name']['required'] && '' === $name ) {
 			return self::error( 'name_required' );
 		}
@@ -251,6 +260,9 @@ final class Submit {
 		$uuid = $fallback ? wp_generate_uuid4() : ( $data['submission_id'] ?? '' );
 		if ( ! is_string( $uuid ) || ! preg_match( '/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/D', $uuid ) ) {
 			return self::error( 'invalid_request' );
+		}
+		if ( ! Secrets::configured() ) {
+			return self::error( 'provider_error' );
 		}
 		$hmac     = Secrets::email_hmac( $mail );
 		$previous = Storage::find( $id, $uuid );
@@ -275,8 +287,8 @@ final class Submit {
 				'id'   => 0,
 			);
 		}
-		$page = Settings::same_site( $data['page_url'] ?? '', true );
 		$opts = Settings::get();
+		$page = self::needs_page_context( $config ) ? Settings::page_path( $data['page_url'] ?? '' ) : '';
 		try {
 			$versions = Storage::consent_versions( $id, $accepted );
 			$enc      = ! empty( $opts['local_email'] ) ? Secrets::encrypt( $mail ) : '';
@@ -289,7 +301,7 @@ final class Submit {
 					'connection' => $config['connection_id'],
 					'source'     => $source,
 					'versions'   => $versions,
-					'page_url'   => $page,
+					'page_url'   => $opts['store_page_context'] ? $page : '',
 				)
 			);
 		} catch ( \Throwable $exception ) {
@@ -305,7 +317,7 @@ final class Submit {
 				'version_id' => $version,
 			);
 		}
-		$subscriber = new Subscriber( $mail, $name, $id, $uuid, $consents, $source, $page, gmdate( 'c' ) );
+		$subscriber = new Subscriber( $mail, $name, $id, $uuid, $consents, $source, $opts['webhook_page_context'] && 'webhook' === $conn[0]->id() ? $page : '', gmdate( 'c' ) );
 		if ( $confirm ) {
 			$public = self::success( $config, true );
 			Storage::finish( $log, 'pending_confirmation', '', $public );

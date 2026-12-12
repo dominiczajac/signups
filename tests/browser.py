@@ -60,7 +60,9 @@ def exercise(browser, base, fixture, wp, report, out, password, page_cache=False
     expect(form.get_by_role('status').get_by_text('STUDIO20',exact=True)).to_be_visible()
     assert front.evaluate('window.signupEvents[0].source.type') == 'block'
     stored = front.evaluate("localStorage.getItem('tickloom.subscriber')")
-    assert 'cached@example.test' not in stored and json.loads(stored)['forms'] == [fixture['forms'][0]]
+    assert stored is None
+    assert 'page_url' not in result.value.request.post_data_json
+    report('MINIMAL-DEFAULTS', 'A successful submission sent no page context and created no persistent subscriber marker.')
     if page_cache:
         assert visitor.request.get(fixture['pages']['block']).text() == captured
         report('WP-SUPER-CACHE', 'WP Super Cache served the same cached HTML before and after the submission while both REST endpoints returned no-store.')
@@ -86,6 +88,7 @@ def exercise(browser, base, fixture, wp, report, out, password, page_cache=False
     assert len(count['consents'])==1 and count['consents'][0]['version_id']>0
     report('NO-JS', 'With JavaScript disabled and plain permalinks enabled, WordPress returned to the original form and displayed the signed success notice.')
 
+    wp('eval', "$opts = get_option('tickloom_signups_settings', array()); $opts['remember_subscriber'] = true; update_option('tickloom_signups_settings', $opts, false);")
     verification = context(java_script_enabled=False)
     verified = verification.new_page()
     verified.goto(fixture['pages']['verification'], wait_until='domcontentloaded')
@@ -112,6 +115,10 @@ def exercise(browser, base, fixture, wp, report, out, password, page_cache=False
     receipt.get_by_role('button', name='Continue').click()
     expect(receipt.get_by_text('AFTER-DOI', exact=True)).to_be_visible()
     receipt.wait_for_function("() => JSON.parse(localStorage.getItem('tickloom.subscriber'))?.forms.length === 1")
+    assert set(receipt.evaluate("JSON.parse(localStorage.getItem('tickloom.subscriber'))")) == {'v', 'until', 'forms'}
+    receipt.evaluate("localStorage.setItem('tickloom.subscriber', JSON.stringify({v:1, until:0, forms:[1]}))")
+    receipt.goto(fixture['pages']['verification'], wait_until='load')
+    assert receipt.evaluate("localStorage.getItem('tickloom.subscriber')") is None
     verify_script_context.close()
     assert wp('option', 'get', 'tickloom_signups_test_verified_deliveries') == '1'
     report('SITE-DOI', 'The no-JS form and email-link GET withheld the offer and made no provider writes. Confirmation made one delivery and displayed the coupon. Revisiting the confirmation with JavaScript set the subscriber marker without a second delivery.')

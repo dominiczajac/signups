@@ -11,6 +11,8 @@ if ( $config ) {
 if ( ! defined( 'WP_ENVIRONMENT_TYPE' ) ) {
 	define( 'WP_ENVIRONMENT_TYPE', 'local' );
 }
+// A disposable, process-local key independent of the test site's wp-config defaults.
+define( 'TICKLOOM_SIGNUPS_DATA_KEY', bin2hex( random_bytes( 32 ) ) );
 require_once $tests_dir . '/includes/functions.php';
 tests_add_filter( 'muplugins_loaded', static function () {
 	require dirname( __DIR__ ) . '/tickloom-signups.php';

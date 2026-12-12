@@ -26,16 +26,26 @@ final class Settings {
 	public static function get(): array {
 		$saved = get_option( self::OPTION, array() );
 		return ( is_array( $saved ) ? $saved : array() ) + array(
-			'local_email'         => false,
-			'retention_days'      => 90,
-			'form_limit'          => 5,
-			'site_limit'          => 30,
-			'turnstile_key'       => '',
-			'turnstile_enc'       => '',
-			'data_layer'          => false,
-			'notification'        => '',
-			'delete_on_uninstall' => false,
+			'local_email'          => false,
+			'retention_days'       => 90,
+			'form_limit'           => 5,
+			'site_limit'           => 30,
+			'turnstile_key'        => '',
+			'turnstile_enc'        => '',
+			'data_layer'           => false,
+			'store_page_context'   => false,
+			'webhook_page_context' => false,
+			'remember_subscriber'  => false,
+			'notification'         => '',
+			'delete_on_uninstall'  => false,
 		);
+	}
+
+	/** Accept only the path component of a same-origin URL. */
+	public static function page_path( $value ): string {
+		$url  = self::same_site( $value, true );
+		$path = wp_parse_url( $url, PHP_URL_PATH );
+		return '' === $url ? '' : ( is_string( $path ) && '' !== $path ? $path : '/' );
 	}
 
 	/** Compare the scheme, host and port. */

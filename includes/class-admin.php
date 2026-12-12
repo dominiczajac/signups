@@ -142,11 +142,11 @@ final class Admin {
 	/** Store settings and clear local email ciphertext when requested. */
 	private static function save_settings( array $input ): void {
 		$settings = Settings::get();
-		foreach ( array( 'local_email', 'data_layer', 'delete_on_uninstall' ) as $field ) {
+		foreach ( array( 'local_email', 'data_layer', 'delete_on_uninstall', 'store_page_context', 'webhook_page_context', 'remember_subscriber' ) as $field ) {
 			$settings[ $field ] = Form_Config::enabled( $input[ $field ] ?? false );
 		}
-		if ( $settings['local_email'] && ! Secrets::available() ) {
-			throw new \RuntimeException( esc_html__( 'Local email storage needs the PHP sodium extension.', 'tickloom-signups' ) );
+		if ( $settings['local_email'] && ! Secrets::configured() ) {
+			throw new \RuntimeException( esc_html__( 'Local email storage needs PHP sodium and a secure data key. See Troubleshooting.', 'tickloom-signups' ) );
 		}
 		$settings['retention_days'] = min( 730, max( 1, absint( $input['retention_days'] ?? 90 ) ) );
 		$settings['form_limit']     = min( 300, max( 1, absint( $input['form_limit'] ?? 5 ) ) );
@@ -163,6 +163,9 @@ final class Admin {
 		update_option( Settings::OPTION, $settings, false );
 		if ( ! $settings['local_email'] ) {
 			Storage::clear_email();
+		}
+		if ( ! $settings['store_page_context'] ) {
+			Storage::clear_page_context();
 		}
 	}
 

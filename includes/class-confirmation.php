@@ -26,6 +26,7 @@ final class Confirmation {
 
 	/** Reserve before sending the transactional email. Public acceptance stays neutral. */
 	public static function invite( int $log_id, string $subject, array $config, array $connection, Subscriber $subscriber ): void {
+		Confirmation_Store::maybe_expire();
 		list( $provider, $creds ) = $connection;
 		if ( ! in_array( $provider->id(), Connections::SITE_CONFIRMATION, true ) ) {
 			Storage::confirmation_result( $log_id, 'failed', 'unsupported_confirmation' );
@@ -38,7 +39,6 @@ final class Confirmation {
 				array(
 					'email'      => $subscriber->email,
 					'first_name' => $subscriber->first_name,
-					'consents'   => $subscriber->consents,
 				)
 			)
 		);
@@ -97,7 +97,7 @@ final class Confirmation {
 			$payload['first_name'],
 			(int) $entry['form_id'],
 			$entry['submission_id'],
-			$payload['consents'],
+			array(),
 			array(
 				'type' => $entry['source_type'],
 				'id'   => (int) $entry['source_id'],
@@ -278,6 +278,7 @@ final class Confirmation {
 			status_header( 405 );
 			exit;
 		}
+		Confirmation_Store::maybe_expire();
 		$row             = 'post' === $method ? self::accept( $token ) : Confirmation_Store::by_token( $token );
 		$message         = __( 'This signup link is unavailable or has expired.', 'tickloom-signups' );
 		$retry           = false;
@@ -325,6 +326,7 @@ final class Confirmation {
 		<body>
 		<main <?php if ( $subscriber_form ) : ?>
 			data-tickloom-confirmed-form="<?php echo esc_attr( (string) $subscriber_form ); ?>"
+				data-remember-subscriber="<?php echo Settings::get()['remember_subscriber'] ? '1' : '0'; ?>"
 			data-redirect-to="<?php echo esc_url( $destination ); ?>"
 		<?php endif; ?>>
 			<h1><?php echo esc_html( $title ); ?></h1>

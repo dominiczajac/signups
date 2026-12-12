@@ -38,6 +38,18 @@ final class Frontend {
 		register_block_type( dirname( __DIR__ ) . '/blocks/signup', array( 'render_callback' => array( self::class, 'block' ) ) );
 		add_action( 'enqueue_block_editor_assets', array( self::class, 'editor' ) );
 		add_shortcode( 'tickloom_signup', array( self::class, 'shortcode' ) );
+		add_action( 'wp_head', array( self::class, 'expire_companion_marker' ), 1 );
+	}
+
+	/** Clean up before released companion scripts read their version-one marker. */
+	public static function expire_companion_marker(): void {
+		if ( ! defined( 'Tickloom\\Popups\\VERSION' ) && ! defined( 'Tickloom\\PromoBars\\VERSION' ) ) {
+			return;
+		}
+		$enabled = Settings::get()['remember_subscriber'] ? 'true' : 'false';
+		wp_print_inline_script_tag(
+			"try { const key = 'tickloom.subscriber'; const value = localStorage.getItem(key); if (value && (!$enabled || !(JSON.parse(value)?.until > Date.now()))) localStorage.removeItem(key); } catch {}"
+		);
 	}
 
 	/** Expose only published form choices to the WordPress editor. */
@@ -95,7 +107,7 @@ final class Frontend {
 			data-form="<?php echo esc_attr( (string) $id ); ?>" data-source="<?php echo esc_attr( $source . ':' . $source_id ); ?>"
 			data-token-url="<?php echo esc_url( wp_make_link_relative( rest_url( Submit::API . '/token' ) ) ); ?>"
 			data-submit-url="<?php echo esc_url( wp_make_link_relative( rest_url( Submit::API . '/submit' ) ) ); ?>"
-			data-data-layer="<?php echo esc_attr( $opts['data_layer'] ? '1' : '0' ); ?>"
+			data-remember-subscriber="<?php echo $opts['remember_subscriber'] ? '1' : '0'; ?>"
 			<?php
 			if ( $confirm ) :
 				?>

@@ -46,7 +46,13 @@ def exercise(browser, base, campaigns, wp, report, out):
     expect(page.locator('dialog[open]')).to_have_count(0)
     page.goto(popup['page'] + '#tickloom-popup-' + str(popup['id']), wait_until='domcontentloaded')
     expect(page.locator('dialog[open] iframe')).to_be_visible(timeout=8000)
+    page.evaluate("localStorage.setItem('tickloom.subscriber', JSON.stringify({v:1, until:0, forms:[1]}))")
+    page.goto(popup['page'], wait_until='domcontentloaded')
+    page.reload(wait_until='domcontentloaded')
+    expect(dialog).to_be_visible(timeout=9000)
+    assert page.evaluate("localStorage.getItem('tickloom.subscriber')") is None
     report('POPUP-SIGNUP', 'A submitted popup form reports its source, closes, skips automatic display upon reloading and still opens from its manual link.', 'signups-popup.png')
+    report('COMPANION-MARKER-EXPIRY', 'An expired subscriber marker was removed before Popups could use it to suppress automatic display.')
     visitor.close()
 
     bar = campaigns['bar']

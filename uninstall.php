@@ -37,9 +37,10 @@ function tickloom_signups_clean_site(): void {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- Drop only this site's plugin-owned tables after explicit cleanup opt-in.
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . $suffix ) );
 	}
-	foreach ( array( 'settings', 'db_version', 'secret', 'connections' ) as $suffix ) {
+	foreach ( array( 'settings', 'db_version', 'secret', 'connections', 'data_upgrade' ) as $suffix ) {
 		delete_option( 'tickloom_signups_' . $suffix );
 	}
+	delete_transient( 'tickloom_signups_expiry' );
 	foreach ( array( 'rl', 'reveal', 'flash' ) as $suffix ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Uninstall-only enumeration of this plugin's transient keys for deletion through WordPress.
 		$keys = $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( '_transient_tickloom_signups_' . $suffix . '_' ) . '%' ) );

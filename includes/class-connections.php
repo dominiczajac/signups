@@ -55,6 +55,23 @@ final class Connections {
 		return $provider && is_array( $creds ) && $creds ? array( $provider, $creds ) : array();
 	}
 
+	/** Re-encrypt existing connections during the storage upgrade. */
+	public static function reseal(): void {
+		$rows    = self::all();
+		$changed = false;
+		foreach ( $rows as &$row ) {
+			$plain = str_starts_with( $row['sealed'], 'v1.' ) ? Secrets::decrypt( $row['sealed'] ) : '';
+			if ( '' !== $plain ) {
+				$row['sealed'] = Secrets::encrypt( $plain );
+				$changed       = true;
+			}
+		}
+		unset( $row );
+		if ( $changed ) {
+			update_option( self::OPTION, $rows, false );
+		}
+	}
+
 	/** Validate a publishable target without contacting the external service. */
 	public static function validate_form( array $config ): void {
 		$connection = self::open( $config['connection_id'] );
@@ -67,7 +84,7 @@ final class Connections {
 			throw new \InvalidArgumentException( esc_html__( 'Choose or enter the destination list, audience or group ID.', 'tickloom-signups' ) );
 		}
 		$verify = ! empty( $target['confirm_before_delivery'] );
-		if ( $verify && ( ! Secrets::available() || ! in_array( $provider->id(), self::SITE_CONFIRMATION, true ) ) ) {
+		if ( $verify && ! in_array( $provider->id(), self::SITE_CONFIRMATION, true ) ) {
 			throw new \InvalidArgumentException( esc_html__( 'Confirmation before delivery needs a supported connection and PHP sodium.', 'tickloom-signups' ) );
 		}
 		if ( ! $verify && in_array( $provider->id(), self::REQUIRE_SITE_CONFIRMATION, true ) ) {

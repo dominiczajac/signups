@@ -14,10 +14,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Own the submission and consent tables. */
 final class Storage {
 
-	public const VERSION_OPTION = 'tickloom_signups_db_version';
-	public const CRON           = 'tickloom_signups_daily';
-	private const VERSION       = '2';
-	public const STATUSES       = array( 'queued', 'subscribed', 'pending_confirmation', 'already_subscribed', 'confirmed', 'accepted_unverified', 'failed', 'erased' );
+	public const VERSION_OPTION   = 'tickloom_signups_db_version';
+	private const PENDING_UPGRADE = 'tickloom_signups_data_upgrade';
+	public const CRON             = 'tickloom_signups_daily';
+	private const VERSION         = '3';
+	public const STATUSES         = array( 'queued', 'subscribed', 'pending_confirmation', 'already_subscribed', 'confirmed', 'accepted_unverified', 'failed', 'erased' );
 
 	/** Submission table for the current site. */
 	public static function log_table(): string {
@@ -38,9 +39,6 @@ final class Storage {
 		}
 		self::upgrade();
 		Secrets::site_key();
-		if ( ! wp_next_scheduled( self::CRON ) ) {
-			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CRON );
-		}
 		Confirmation::schedule();
 	}
 
@@ -52,7 +50,10 @@ final class Storage {
 
 	/** Apply the current table schema. */
 	public static function upgrade(): void {
-		if ( self::VERSION === get_option( self::VERSION_OPTION ) ) {
+		$previous = get_option( self::VERSION_OPTION );
+		if ( self::VERSION === $previous ) {
+			self::ensure_retention();
+			self::upgrade_private_data();
 			return;
 		}
 		global $wpdb;
@@ -92,13 +93,114 @@ final class Storage {
 				consent_key varchar(32) NOT NULL,
 				text_html text NOT NULL,
 				text_hash char(64) NOT NULL,
+				is_required tinyint unsigned DEFAULT NULL,
 				created_at datetime NOT NULL,
 				PRIMARY KEY  (id),
 				UNIQUE KEY form_consent_text (form_id,consent_key,text_hash)
 			) $charset;"
 		);
 		Confirmation_Store::install();
+		if ( $previous ) {
+			if ( ! Settings::get()['store_page_context'] ) {
+				self::clear_page_context();
+			}
+			update_option( self::PENDING_UPGRADE, true, false );
+		}
 		update_option( self::VERSION_OPTION, self::VERSION, false );
+		self::ensure_retention();
+		self::upgrade_private_data();
+	}
+
+	private static function ensure_retention(): void {
+		if ( ! wp_next_scheduled( self::CRON ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CRON );
+		}
+	}
+
+	private static function upgrade_private_data(): void {
+		if ( ! get_option( self::PENDING_UPGRADE ) || ! Secrets::configured() ) {
+			return;
+		}
+		global $wpdb;
+		$lock = 'tickloom_signup_upgrade:' . substr( hash( 'sha256', DB_NAME . '|' . self::log_table() ), 0, 40 );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Serialize upgrades for this site's tables and options.
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s,0)', $lock ) ) ) {
+			return;
+		}
+		try {
+			if ( self::protect_legacy_data() ) {
+				delete_option( self::PENDING_UPGRADE );
+			}
+		} finally {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Release the site upgrade lock.
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		}
+	}
+
+	/** Move verifiable identities and old ciphertexts without assigning ambiguous legacy hashes. */
+	private static function protect_legacy_data(): bool {
+		global $wpdb;
+		$after = 0;
+		do {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read only legacy ciphertexts in bounded batches.
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT l.id,l.email_hmac,l.email_enc,c.payload FROM %i l LEFT JOIN %i c ON c.log_id=l.id
+					WHERE l.id > %d AND (l.email_enc LIKE %s OR c.payload LIKE %s) ORDER BY l.id LIMIT 100',
+					self::log_table(),
+					Confirmation_Store::table(),
+					$after,
+					'v1.%',
+					'v1.%'
+				),
+				ARRAY_A
+			);
+			if ( ! is_array( $rows ) || $wpdb->last_error ) {
+				return false;
+			}
+			$batch = count( $rows );
+			foreach ( $rows as $row ) {
+				$after         = (int) $row['id'];
+				$address       = Secrets::decrypt( (string) $row['email_enc'] );
+				$pending       = Secrets::decrypt( (string) $row['payload'] );
+				$contact       = json_decode( $pending, true );
+				$pending_email = is_string( $contact['email'] ?? null ) ? $contact['email'] : '';
+				$email         = '' !== $address ? $address : $pending_email;
+				if ( ! is_email( $email ) || ! hash_equals( $row['email_hmac'], hash_hmac( 'sha256', strtolower( trim( $email ) ), Secrets::site_key() ) )
+					|| ( null !== $row['payload'] && Secrets::canonical_email( $pending_email ) !== Secrets::canonical_email( $email ) ) ) {
+					continue;
+				}
+				$hash = Secrets::email_hmac( $email );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Migrate the matched log and its confirmation together without reviving cleared payloads.
+				$result = $wpdb->query(
+					$wpdb->prepare(
+						'UPDATE %i l LEFT JOIN %i c ON c.log_id=l.id SET l.email_hmac=%s,l.email_enc=NULLIF(%s,\'\'),c.subject=%s,c.payload=NULLIF(%s,\'\')
+						WHERE l.id=%d AND l.email_hmac=%s AND l.email_enc <=> NULLIF(%s,\'\') AND c.payload <=> NULLIF(%s,\'\')',
+						self::log_table(),
+						Confirmation_Store::table(),
+						$hash,
+						'' !== $address && Settings::get()['local_email'] ? Secrets::encrypt( $address ) : '',
+						$hash,
+						'' !== $pending ? Secrets::encrypt( $pending ) : '',
+						$after,
+						$row['email_hmac'],
+						(string) $row['email_enc'],
+						(string) $row['payload']
+					)
+				);
+				if ( false === $result ) {
+					return false;
+				}
+			}
+		} while ( 100 === $batch );
+		Connections::reseal();
+		$settings = Settings::get();
+		$secret   = str_starts_with( $settings['turnstile_enc'], 'v1.' ) ? Secrets::decrypt( $settings['turnstile_enc'] ) : '';
+		if ( '' !== $secret ) {
+			$settings['turnstile_enc'] = Secrets::encrypt( $secret );
+			update_option( Settings::OPTION, $settings, false );
+		}
+		return true;
 	}
 
 	/** Reuse the version when an identical statement was already archived. */
@@ -109,12 +211,13 @@ final class Storage {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic upsert into a plugin-owned table.
 			$ok = $wpdb->query(
 				$wpdb->prepare(
-					'INSERT INTO %i (form_id, consent_key, text_html, text_hash, created_at) VALUES (%d,%s,%s,%s,%s) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)',
+					'INSERT INTO %i (form_id, consent_key, text_html, text_hash, is_required, created_at) VALUES (%d,%s,%s,%s,%d,%s) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)',
 					self::version_table(),
 					$form,
 					$item['key'],
 					$item['html'],
-					hash( 'sha256', $item['html'] ),
+					hash( 'sha256', ( empty( $item['required'] ) ? "optional\0" : "required\0" ) . $item['html'] ),
+					empty( $item['required'] ) ? 0 : 1,
 					gmdate( 'Y-m-d H:i:s' )
 				)
 			);
@@ -155,12 +258,12 @@ final class Storage {
 			array(
 				'status'     => $status,
 				'last_error' => '' === $code ? null : $code,
-			),
+			) + ( 'failed' === $status || 'accepted_unverified' === $status ? array( 'page_url' => '' ) : array() ),
 			array(
 				'id'     => $id,
 				'status' => 'pending_confirmation',
 			),
-			array( '%s', '%s' ),
+			array( '%s', '%s', '%s' ),
 			array( '%d', '%s' )
 		);
 	}
@@ -198,12 +301,12 @@ final class Storage {
 				'status'        => $status,
 				'last_error'    => '' !== $error ? $error : null,
 				'response_json' => wp_json_encode( $reply ),
-			),
+			) + ( 'failed' === $status ? array( 'page_url' => '' ) : array() ),
 			array(
 				'id'     => $id,
 				'status' => 'queued',
 			),
-			array( '%s', '%s', '%s' ),
+			array( '%s', '%s', '%s', '%s' ),
 			array( '%d', '%s' )
 		);
 	}
@@ -260,34 +363,25 @@ final class Storage {
 		$out = array();
 		foreach ( array_slice( wp_parse_id_list( explode( ',', $ids ) ), 0, 8 ) as $id ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- An archived statement is read by its primary key.
-			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT consent_key,text_html FROM %i WHERE id=%d', self::version_table(), $id ), ARRAY_A );
+			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT consent_key,text_html,is_required FROM %i WHERE id=%d', self::version_table(), $id ), ARRAY_A );
 			if ( $row ) {
-				$out[] = $row['consent_key'] . ' — ' . wp_strip_all_tags( $row['text_html'] );
+				$label = null === $row['is_required'] ? '' : ( (int) $row['is_required'] ? __( ' (required)', 'tickloom-signups' ) : __( ' (optional)', 'tickloom-signups' ) );
+				$out[] = $row['consent_key'] . $label . ' — ' . wp_strip_all_tags( $row['text_html'] );
 			}
 		}
 		return $out;
 	}
 
-	/** Preserve consent evidence after removing identifiers and stored result data. */
+	/** Remove the person-linked record while keeping the form's consent wording. */
 	public static function erase( int $id, string $hmac ): bool {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Remove identifiable fields from a Privacy API match.
-		return 1 === $wpdb->update(
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Erase only the exact Privacy API match.
+		return false !== $wpdb->delete(
 			self::log_table(),
-			array(
-				'email_hmac'    => '',
-				'email_enc'     => null,
-				'submission_id' => wp_generate_uuid4(),
-				'page_url'      => '',
-				'response_json' => null,
-				'last_error'    => null,
-				'status'        => 'erased',
-			),
 			array(
 				'id'         => $id,
 				'email_hmac' => $hmac,
 			),
-			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s' ),
 			array( '%d', '%s' )
 		);
 	}
@@ -299,13 +393,29 @@ final class Storage {
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET email_enc=NULL WHERE email_enc IS NOT NULL', self::log_table() ) );
 	}
 
+	/** Remove saved paths when local page context is disabled. */
+	public static function clear_page_context(): void {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Clear this plugin's historical page context.
+		$wpdb->query( $wpdb->prepare( "UPDATE %i SET page_url='' WHERE page_url<>''", self::log_table() ) );
+	}
+
 	/** Apply the site's retention window. */
 	public static function retention(): void {
 		global $wpdb;
 		$days   = max( 1, min( 730, (int) Settings::get()['retention_days'] ) );
 		$cutoff = gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS );
+		$short  = gmdate( 'Y-m-d H:i:s', time() - min( $days, 7 ) * DAY_IN_SECONDS );
+		Confirmation_Store::expire();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Delete expired plugin rows via the created_at index.
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE created_at < %s', self::log_table(), $cutoff ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE created_at < %s OR (created_at < %s AND status IN ('failed','queued','accepted_unverified'))", self::log_table(), $cutoff, $short ) );
 		Confirmation_Store::retention( $cutoff );
+		$settings = Settings::get();
+		if ( ! $settings['local_email'] ) {
+			self::clear_email();
+		}
+		if ( ! $settings['store_page_context'] ) {
+			self::clear_page_context();
+		}
 	}
 }

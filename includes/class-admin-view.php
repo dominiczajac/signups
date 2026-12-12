@@ -366,6 +366,9 @@ final class Admin_View {
 			<?php self::open(); ?>
 			<?php
 			self::check( 'settings[local_email]', __( 'Keep an encrypted local copy of email addresses', 'tickloom-signups' ), $value['local_email'] );
+			self::check( 'settings[store_page_context]', __( 'Keep the signup page path in the local log', 'tickloom-signups' ), $value['store_page_context'] );
+			self::check( 'settings[webhook_page_context]', __( 'Include the signup page path in webhook deliveries', 'tickloom-signups' ), $value['webhook_page_context'] );
+			self::check( 'settings[remember_subscriber]', __( 'Remember successful signups in this browser for 30 days so compatible promotions can stay hidden', 'tickloom-signups' ), $value['remember_subscriber'] );
 			self::field( 'settings[retention_days]', __( 'Keep submission logs for this many days', 'tickloom-signups' ), $value['retention_days'], 'number' );
 			self::field( 'settings[form_limit]', __( 'Attempts per form and address within 10 minutes', 'tickloom-signups' ), $value['form_limit'], 'number' );
 			self::field( 'settings[site_limit]', __( 'Attempts across forms per address within 10 minutes', 'tickloom-signups' ), $value['site_limit'], 'number' );
@@ -376,7 +379,7 @@ final class Admin_View {
 			self::field( 'settings[notification]', __( 'Notify this email address of accepted signups (optional)', 'tickloom-signups' ), $value['notification'], 'email', 254 );
 			self::check( 'settings[delete_on_uninstall]', __( 'Delete forms, connections, settings and logs when uninstalling', 'tickloom-signups' ), $value['delete_on_uninstall'] );
 			?>
-			<p class="description"><?php esc_html_e( 'Turning off local email storage removes previously stored addresses. Delivery history and consent evidence remain until the retention period expires.', 'tickloom-signups' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Turning off local address or page path storage clears that field from past submissions. Failed attempts are kept for at most seven days with working scheduled cleanup. Clear page and CDN caches after changing browser memory settings.', 'tickloom-signups' ); ?></p>
 			<p><button class="button button-primary" name="command" value="save_settings"><?php esc_html_e( 'Save settings', 'tickloom-signups' ); ?></button></p>
 			</form>
 		</section>
@@ -432,6 +435,7 @@ final class Admin_View {
 			'Tickloom Popups'                             => defined( 'Tickloom\\Popups\\VERSION' ) ? constant( 'Tickloom\\Popups\\VERSION' ) : '',
 			'Tickloom Notification & Promo Bars'          => defined( 'Tickloom\\PromoBars\\VERSION' ) ? constant( 'Tickloom\\PromoBars\\VERSION' ) : '',
 			__( 'Sodium encryption', 'tickloom-signups' ) => Secrets::available() ? __( 'Available', 'tickloom-signups' ) : __( 'Unavailable', 'tickloom-signups' ),
+			__( 'Data protection key', 'tickloom-signups' ) => Secrets::configured() ? __( 'Ready', 'tickloom-signups' ) : __( 'Configuration required', 'tickloom-signups' ),
 			__( 'Next retention task', 'tickloom-signups' ) => $now ? gmdate( 'Y-m-d H:i:s', $now ) . ' UTC' : __( 'Not scheduled', 'tickloom-signups' ),
 		);
 		$report  = array();
@@ -444,6 +448,9 @@ final class Admin_View {
 			<p><?php esc_html_e( 'Keep normal page caching enabled. Exclude the Tickloom Signups REST path and its rest_route equivalent from page and CDN cache rules. Clear pages with an embedded form after editing that form or its consent copy.', 'tickloom-signups' ); ?></p>
 			<p><code>/wp-json/tickloom-signups/v1/*</code> · <code>?rest_route=/tickloom-signups/v1/*</code></p>
 			<p><?php esc_html_e( 'For hosting errors, verify that PHP sodium is installed and that outbound HTTPS to the selected service is permitted. Check the scheduled retention event in WP-Cron.', 'tickloom-signups' ); ?></p>
+			<?php if ( ! Secrets::configured() ) : ?>
+				<p><?php esc_html_e( 'Ask your host to configure strong WordPress authentication keys or set TICKLOOM_SIGNUPS_DATA_KEY to a randomly generated 32-byte secret encoded as 64 hex characters in wp-config.php. Keep the existing authentication keys in place when migrating stored data.', 'tickloom-signups' ); ?></p>
+			<?php endif; ?>
 			<?php if ( $id ) : ?>
 				<button type="button" class="button" data-cache-probe="<?php echo esc_url( add_query_arg( 'form', $id, rest_url( Submit::API . '/token' ) ) ); ?>"
 					data-failed="<?php esc_attr_e( 'The token route could not be reached.', 'tickloom-signups' ); ?>"><?php esc_html_e( 'Check cache headers', 'tickloom-signups' ); ?></button>

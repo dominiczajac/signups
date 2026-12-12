@@ -42,6 +42,7 @@ final class Confirmation_Store {
 				UNIQUE KEY token_hash (token_hash),
 				KEY next_check (state,next_check),
 				KEY subject (subject),
+				KEY expires_at (expires_at),
 				KEY created_at (created_at)
 			) $charset;"
 		);
@@ -126,7 +127,8 @@ final class Confirmation_Store {
 		$count = $wpdb->query(
 			$wpdb->prepare(
 				"UPDATE %i c JOIN %i l ON c.log_id=l.id
-				SET c.state=%s, c.payload=NULL, c.next_check=NULL, c.confirmed_at=NULLIF(%s,''), l.status=%s, l.last_error=NULLIF(%s,'')
+				SET c.state=%s, c.payload=NULL, c.next_check=NULL, c.confirmed_at=NULLIF(%s,''), l.status=%s, l.last_error=NULLIF(%s,''),
+				l.page_url=IF(%s IN ('failed','accepted_unverified'),'',l.page_url)
 				WHERE c.log_id=%d AND c.state=%s AND l.status='pending_confirmation' AND c.subject=l.email_hmac AND c.expires_at > %s",
 				self::table(),
 				Storage::log_table(),
@@ -134,6 +136,7 @@ final class Confirmation_Store {
 				$confirmed_at,
 				$status,
 				$code,
+				$status,
 				$log_id,
 				$from,
 				gmdate( 'Y-m-d H:i:s' )
@@ -173,20 +176,37 @@ final class Confirmation_Store {
 	}
 
 	/** Remove all verification material for a Privacy API match. */
-	public static function erase( string $subject ): void {
+	public static function erase( string $subject ): bool {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Revoke pending links and verifications for the erased address.
-		$wpdb->delete( self::table(), array( 'subject' => $subject ), array( '%s' ) );
+		return false !== $wpdb->delete( self::table(), array( 'subject' => $subject ), array( '%s' ) );
 	}
 
-	/** Expire temporary addresses and apply the site's retention window. */
-	public static function retention( string $cutoff ): void {
+	/** Read only the contact payload belonging to the matching private log. */
+	public static function contact( int $log_id, string $subject ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Read by primary key within the verified subject.
+		$payload = $wpdb->get_var( $wpdb->prepare( 'SELECT payload FROM %i WHERE log_id=%d AND subject=%s', self::table(), $log_id, $subject ) );
+		$contact = json_decode( Secrets::decrypt( (string) $payload ), true );
+		return is_array( $contact ) ? $contact : array();
+	}
+
+	/** Supplement scheduled cleanup on sites that handle signups but miss WP-Cron. */
+	public static function maybe_expire(): void {
+		if ( false === get_transient( 'tickloom_signups_expiry' ) ) {
+			self::expire();
+			set_transient( 'tickloom_signups_expiry', 1, HOUR_IN_SECONDS );
+		}
+	}
+
+	/** Clear expired temporary details without keeping addresses until log retention. */
+	public static function expire(): void {
 		global $wpdb;
 		$now = gmdate( 'Y-m-d H:i:s' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Close pending reports when the associated link or check expires.
 		$wpdb->query(
 			$wpdb->prepare(
-				"UPDATE %i l JOIN %i c ON c.log_id=l.id SET l.status='accepted_unverified', l.last_error='confirmation_expired'
+				"UPDATE %i l JOIN %i c ON c.log_id=l.id SET l.status='accepted_unverified', l.last_error='confirmation_expired', l.page_url=''
 				WHERE c.expires_at <= %s AND l.status='pending_confirmation'",
 				Storage::log_table(),
 				self::table(),
@@ -197,7 +217,13 @@ final class Confirmation_Store {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE state IN ('awaiting_email','retry_delivery') AND expires_at <= %s", self::table(), $now ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Clear temporary addresses after their verification window.
 		$wpdb->query( $wpdb->prepare( "UPDATE %i SET payload=NULL, next_check=NULL, state='unverified' WHERE expires_at <= %s AND payload IS NOT NULL", self::table(), $now ) );
+	}
+
+	public static function retention( string $cutoff ): void {
+		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Align confirmed-enrollment key retention with submission retention.
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE created_at < %s', self::table(), $cutoff ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Remove expired deduplication rows whose short-retention log has been removed.
+		$wpdb->query( $wpdb->prepare( 'DELETE c FROM %i c LEFT JOIN %i l ON c.log_id=l.id WHERE l.id IS NULL AND c.expires_at <= %s', self::table(), Storage::log_table(), gmdate( 'Y-m-d H:i:s' ) ) );
 	}
 }

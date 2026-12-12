@@ -31,11 +31,17 @@
         const match = /^(popup|bar|shortcode|block|auto):([0-9]{1,16})$/.exec(value || '');
         return match ? {type: match[1], id: Number(match[2]) || 0} : {type: 'shortcode', id: 0};
     }
+    const subscriberKey = 'tickloom.subscriber';
+    const subscriberLifetime = 30 * 24 * 60 * 60 * 1000;
+    function cleanSubscriber(enabled = true) {
+        try {
+            const value = localStorage.getItem(subscriberKey);
+            if (value && (!enabled || !(JSON.parse(value)?.until > Date.now()))) localStorage.removeItem(subscriberKey);
+        } catch { /* Storage is optional. */ }
+    }
     function markSubscriber(id) {
         try {
-            const old = JSON.parse(localStorage.getItem('tickloom.subscriber') || 'null');
-            const forms = old?.v === 1 && Array.isArray(old.forms) ? old.forms.filter(Number.isSafeInteger) : [];
-            localStorage.setItem('tickloom.subscriber', JSON.stringify({v: 1, at: Date.now(), forms: [...new Set([id, ...forms])].slice(0, 30)}));
+            localStorage.setItem(subscriberKey, JSON.stringify({v: 1, until: Date.now() + subscriberLifetime, forms: [id]}));
         } catch { /* Storage is optional. */ }
     }
     function pageWindow() {
@@ -53,7 +59,7 @@
         return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
     }
     async function json(url, options = {}) {
-        const res = await fetch(url, {credentials: 'omit', cache: 'no-store', redirect: 'error', ...options});
+        const res = await fetch(url, {credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', ...options});
         return res.json();
     }
     function init(form) {
@@ -63,6 +69,7 @@
         const verification = form.querySelector('.tickloom-signup__challenge');
         const source = sourceOf(form);
         const awaitingSiteConfirmation = form.dataset.confirmBeforeDelivery === '1';
+        cleanSubscriber(form.dataset.rememberSubscriber === '1');
         let tokenPromise, start, widget, challenge = '', busy = false, delivered = false, uuid, attempt = '';
 
         function prime() {
@@ -149,7 +156,9 @@
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({
                         form_id: id, token: ticket.token, submission_id: uuid, email,
-                        first_name: values.get('first_name') || '', consents, source, page_url: pageUrl(),
+                        ...(values.has('first_name') ? {first_name: values.get('first_name')} : {}),
+                        ...(ticket.page_context === true ? {page_url: pageUrl()} : {}),
+                        consents, source,
                         hp: values.get('hp') || '', turnstile: challenge, source_ticket: values.get('source_ticket') || '',
                     }),
                 });
@@ -162,7 +171,8 @@
                 delivered = true;
                 form.reset();
                 form.dataset.complete = response.status;
-                if (!awaitingSiteConfirmation) markSubscriber(id);
+                cleanSubscriber(response.remember_subscriber === true);
+                if (!awaitingSiteConfirmation && response.status === 'ok' && response.remember_subscriber === true) markSubscriber(id);
                 const target = response.action?.type === 'redirect' && response.action.url
                     ? new URL(response.action.url, location.href) : null;
                 const redirectUrl = target?.origin === location.origin ? target.href : '';
@@ -173,7 +183,7 @@
                     hasAction: ['download','coupon','redirect'].includes(response.action?.type),
                     redirectUrl,
                 };
-                if (!awaitingSiteConfirmation && form.dataset.dataLayer === '1') {
+                if (!awaitingSiteConfirmation && response.data_layer === true) {
                     const target = pageWindow();
                     target.dataLayer = target.dataLayer || [];
                     if (Array.isArray(target.dataLayer)) target.dataLayer.push({
@@ -196,12 +206,15 @@
                 }
             }
         });
-        if (form.dataset.complete && !awaitingSiteConfirmation) markSubscriber(id);
+        if (form.dataset.complete === 'ok' && !awaitingSiteConfirmation && form.dataset.rememberSubscriber === '1') markSubscriber(id);
     }
+    cleanSubscriber();
     document.querySelectorAll('form.tickloom-signup').forEach(init);
     const confirmed = document.querySelector('[data-tickloom-confirmed-form]');
     if (confirmed) {
-        markSubscriber(Number(confirmed.dataset.tickloomConfirmedForm));
+        const remember = confirmed.dataset.rememberSubscriber === '1';
+        cleanSubscriber(remember);
+        if (remember) markSubscriber(Number(confirmed.dataset.tickloomConfirmedForm));
         if (confirmed.dataset.redirectTo) {
             const destination = new URL(confirmed.dataset.redirectTo, location.href);
             if (destination.origin === location.origin) location.replace(destination.href);

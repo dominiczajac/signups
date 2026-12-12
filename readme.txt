@@ -33,7 +33,7 @@ Tickloom Signups is free and does not send newsletter campaigns. Use your connec
 
 == External services ==
 
-Only your configured provider receives signup data. Connecting or testing a provider makes an authenticated request to that provider. The plugin does not load a provider's form script on your website.
+Signup delivery goes to the destination you configure. Site-owned confirmation also uses the site's email transport. Optional Turnstile uses Cloudflare, and an enabled data layer can be consumed by tags you configure. Connecting or testing a provider makes an authenticated request to that provider.
 
 = Mailchimp =
 
@@ -61,7 +61,7 @@ Tickloom sends the submitted email and optional first name to the selected Brevo
 
 = HTTPS webhook =
 
-Your chosen endpoint receives the email, optional first name, consent version IDs, source, form ID, submission ID, UTC timestamp and the page URL without its query string. Requests carry an HMAC signature in X-Tickloom-Signature. Its timestamp and raw body are joined by a period when computing the signature. Keep the signing secret in the receiving service and review that service's terms and privacy policy. A connection test sends a signed test event without visitor data. The site's administrator controls the destination. By default, WordPress validates a public HTTPS destination and the plugin follows no redirects.
+Your chosen endpoint receives the email, first name if collected, consent version IDs, source, form ID, submission ID and UTC timestamp. The page field is empty by default. If explicitly enabled for webhook deliveries, it contains the path only. Requests carry an HMAC signature in X-Tickloom-Signature. Its timestamp and raw body are joined by a period when computing the signature. Use a short timestamp tolerance and deduplicate by submission ID when processing messages. Keep the signing secret in the receiving service and review that service's terms and privacy policy. A connection test sends a signed test event without visitor data. By default, WordPress validates a public HTTPS destination and the plugin follows no redirects.
 
 = Cloudflare Turnstile (optional) =
 
@@ -75,15 +75,21 @@ Yes. Exclude /wp-json/tickloom-signups/v1/* and the equivalent rest_route reques
 
 = Do you store email addresses? =
 
-Long-term email storage is off by default. The log records a keyed email hash, UTC time, consent versions, source, page path and delivery status. When a form requires confirmation before delivery, its contact details are encrypted while confirmation and the membership check are in progress. The link expires after two days and scheduled cleanup removes expired contact details. If you turn on long-term storage, the log keeps an encrypted address until its retention period ends. WordPress Privacy Tools export or erase the locally identifiable record and revoke outstanding confirmation links. Requests to your delivery service are managed with that service.
+Long-term email storage, first name collection, page path logging and browser memory are off by default. The local log records a keyed email hash, time, consent versions, source and delivery status. A site confirmation temporarily encrypts contact details, expires after two days and uses scheduled cleanup to physically remove expired details. Spam prevention uses a daily keyed hash of the network address for a ten-minute limit. Turning off local address or path storage clears that field from past submissions.
+
+WordPress Privacy Tools cover locally identifiable records, including temporarily stored contact details, and erase associated confirmation links. Older records without a stored address cannot be assigned safely to an exact mailbox and remain in the local log until retention removes them. Requests for records held by your delivery service must be handled with that service.
 
 = How does confirmation before delivery work? =
 
-Enable **Confirm by email before delivery** in the form. WordPress sends a transactional confirmation message using the site's mail configuration. The recipient opens the link and uses the confirmation button. The success action is available after the provider reports new membership. In that browser, compatible Tickloom campaigns can then honor their hide-for-subscribers setting. The link also lets the recipient check the status of an import. The plugin retries temporary membership lookup errors that occur before any delivery attempt. Keep admin-post.php and the REST routes out of caches, and ensure WordPress can send email and run scheduled jobs. This mode reports confirmed signups in the local log.
+Enable **Confirm by email before delivery** in the form. WordPress sends a transactional confirmation message using the site's mail configuration. The recipient opens the link and uses the confirmation button. The success action is available after the provider reports new membership. The link also lets the recipient check the status of an import. The plugin retries temporary membership lookup errors that occur before any delivery attempt. Keep admin-post.php and the REST routes out of caches, and ensure WordPress can send email and run scheduled jobs.
 
-= What happens if I change the WordPress authentication keys? =
+= Can a browser remember a signup? =
 
-Changing AUTH_KEY or SECURE_AUTH_KEY in wp-config.php makes the previously encrypted connection credentials and local email addresses unreadable. Connection secrets must then be entered again. If WordPress supplies keys through its salts, changing those values has the same effect.
+Enable the browser memory option in Signups Settings to hide compatible Tickloom promotions for 30 days after a successful signup. The localStorage entry contains an expiry and the last form ID. Clear it through your browser's site data settings. Clear your page and CDN cache after changing the option.
+
+= How do I configure the data protection key? =
+
+The plugin requires PHP sodium and a secret held outside the database. Standard distinct, randomly generated WordPress AUTH_KEY and SECURE_AUTH_KEY values work. A host can also configure TICKLOOM_SIGNUPS_DATA_KEY in wp-config.php using 32 random bytes encoded as 64 hexadecimal characters. Keep that key fixed after setup. Changing the key used by Signups prevents access to existing encrypted data and breaks lookup of older email hashes. When upgrading an earlier install that needs a dedicated key, keep the old WordPress authentication constants in place until the migration has read the stored data.
 
 = Does it work without JavaScript? =
 
@@ -99,11 +105,13 @@ Compatible Tickloom Popups and Promo Bars versions can display a published form 
 
 = How long is signup data kept? =
 
-The default log retention period is 90 days. Set the period for your site in Settings. Deactivation clears the scheduled retention event. Choose the uninstall cleanup option if you want to delete site data when uninstalling.
+Confirmed and accepted logs are kept for 90 days by default. Failed and unverified attempts are deleted after seven days or sooner if the site's retention setting is shorter. Physical deletion uses WordPress scheduled jobs. Deactivation clears the scheduled event. Enable uninstall cleanup if you want to delete site data when uninstalling.
 
 == Changelog ==
 
 = 1.1.0 =
+* Minimize browser storage and page context by default, shorten failed-attempt retention, and improve Privacy Tools.
+* Protect data with a deployment key and keep distinct mailboxes separate in local privacy records.
 * Add GetResponse, ActiveCampaign and self-hosted Sendy connections.
 * Add optional confirmation before delivery for Mailchimp and MailerLite, and require it for the new connections.
 * Wait for new list membership before releasing a success action and record one confirmed signup per address and destination.

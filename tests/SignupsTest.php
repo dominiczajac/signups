@@ -7,6 +7,8 @@ use Tickloom\Signups\Form_Config;
 use Tickloom\Signups\Forms;
 use Tickloom\Signups\Http_Client;
 use Tickloom\Signups\Privacy;
+use Tickloom\Signups\Secrets;
+use Tickloom\Signups\Settings;
 use Tickloom\Signups\Storage;
 use Tickloom\Signups\Submit;
 use Tickloom\Signups\Token;
@@ -34,6 +36,136 @@ final class SignupsTest extends WP_UnitTestCase {
 
 	public function test_unicode_consent_storage(): void {
 		tickloom_test_config_size( array( $this, 'assertTrue' ) );
+	}
+
+	public function test_minimal_storage_and_separate_webhook_page_setting(): void {
+		list( $conn ) = Connections::save( '', 'webhook', 'Privacy fixture', array( 'url' => 'https://example.com/tickloom-signup-fixture' ) );
+		update_option( 'tickloom_signups_test_connection', $conn, false );
+		$config = Form_Config::defaults();
+		$config['connection_id'] = $conn;
+		$config['antispam']['min_seconds'] = 0;
+		$form = Forms::save( 0, 'Minimal', 'publish', $config );
+		$observed = array();
+		$fixture = static function ( $pre, $request, $url ) use ( &$observed ) {
+			$observed[] = json_decode( $request['body'], true );
+			return self::response( 202, array() );
+		};
+		add_filter( 'pre_http_request', $fixture, 20, 3 );
+		try {
+			$page = array( 'page_url' => home_url( '/offer/?details=omit#omit' ), 'first_name' => 'Not enabled' );
+			foreach ( array( array( false, false ), array( true, false ), array( false, true ) ) as $index => list( $local, $webhook ) ) {
+				update_option( Settings::OPTION, array( 'store_page_context' => $local, 'webhook_page_context' => $webhook ), false );
+				$data = self::submission( $form, 'minimal' . $index . '@example.test', $page );
+				$this->assertSame( 'ok', Submit::run( $data )['status'] );
+				$row = Storage::find( $form, $data['submission_id'] );
+				$this->assertNull( $row['email_enc'] );
+				$this->assertSame( $local ? '/offer/' : '', $row['page_url'] );
+				$this->assertSame( $webhook ? '/offer/' : '', $observed[ $index ]['page_url'] );
+				$this->assertSame( '', $observed[ $index ]['first_name'] );
+			}
+		} finally {
+			remove_filter( 'pre_http_request', $fixture, 20 );
+		}
+	}
+
+	public function test_case_sensitive_identity_and_pending_privacy_tools(): void {
+		global $wpdb;
+		$form = $this->form( 'mailchimp', 'audience', array( 'api_key' => 'fixture-us20' ) );
+		$config = Forms::published( $form );
+		$config['fields']['first_name']['enabled'] = true;
+		Forms::save( $form, 'Contact privacy', 'publish', $config );
+		$tokens = array();
+		$mail = static function ( $pre, $args ) use ( &$tokens ) {
+			preg_match( '/[?&]key=([a-f0-9]{64})/', $args['message'], $match );
+			$tokens[] = $match[1];
+			return true;
+		};
+		add_filter( 'pre_wp_mail', $mail, 10, 2 );
+		try {
+			$upper = self::submission( $form, 'Example@example.TEST', array( 'first_name' => 'Upper' ) );
+			$lower = self::submission( $form, 'example@example.test', array( 'first_name' => 'Lower' ) );
+			foreach ( array( $upper, $lower ) as $data ) {
+				$this->assertSame( 'pending_confirmation', Submit::run( $data )['status'] );
+			}
+			$this->assertCount( 2, $tokens );
+			$this->assertSame( Secrets::email_hmac( $upper['email'] ), Secrets::email_hmac( 'Example@example.test' ) );
+			$this->assertNotSame( Secrets::email_hmac( $upper['email'] ), Secrets::email_hmac( $lower['email'] ) );
+			$contact = Privacy::export( 'Example@example.test' )['data'];
+			$this->assertCount( 1, $contact );
+			$fields = array_column( $contact[0]['data'], 'value', 'name' );
+			$this->assertSame( 'Upper', $fields['First name'] );
+			$this->assertSame( 'Example@example.test', $fields['Email'] );
+			$this->assertStringStartsWith( 'v2.', Confirmation_Store::by_token( $tokens[0] )['payload'] );
+			$this->assertFalse( Privacy::erase( $upper['email'] )['items_retained'] );
+			$this->assertSame( array(), Confirmation_Store::by_token( $tokens[0] ) );
+			$this->assertSame( array(), Storage::find( $form, $upper['submission_id'] ) );
+			$this->assertSame( 'awaiting_email', Confirmation_Store::by_token( $tokens[1] )['state'] );
+			$lower_id = (int) Confirmation_Store::by_token( $tokens[1] )['log_id'];
+			$wpdb->update( Confirmation_Store::table(), array( 'expires_at' => gmdate( 'Y-m-d H:i:s', time() - 1 ) ), array( 'log_id' => $lower_id ) );
+			Confirmation_Store::expire();
+			$this->assertSame( array(), Confirmation_Store::contact( $lower_id, Secrets::email_hmac( $lower['email'] ) ) );
+			$this->assertSame( 'accepted_unverified', Storage::entry( $lower_id )['status'] );
+		} finally {
+			remove_filter( 'pre_wp_mail', $mail );
+		}
+	}
+
+	public function test_consent_required_flag_and_short_failure_retention(): void {
+		global $wpdb;
+		$text = array( 'key' => 'news', 'html' => 'Receive updates', 'required' => false );
+		$optional = Storage::consent_versions( 1, array( $text ) )['news'];
+		$text['required'] = true;
+		$required = Storage::consent_versions( 1, array( $text ) )['news'];
+		$this->assertNotSame( $optional, $required );
+		$this->assertStringContainsString( '(required)', Storage::consent_text( (string) $required )[0] );
+		$claim = array( 'form' => 1, 'connection' => '', 'source' => array( 'type' => 'shortcode', 'id' => 0 ), 'email_hmac' => '', 'email_enc' => '', 'versions' => array( $required ), 'page_url' => '/offer/' );
+		$failed = Storage::claim( $claim + array( 'uuid' => wp_generate_uuid4() ) );
+		$ok = Storage::claim( $claim + array( 'uuid' => wp_generate_uuid4() ) );
+		Storage::finish( $failed, 'failed', '', array() );
+		Storage::finish( $ok, 'subscribed', '', array() );
+		$this->assertSame( '', Storage::entry( $failed )['page_url'] );
+		foreach ( array( $failed, $ok ) as $id ) {
+			$wpdb->update( Storage::log_table(), array( 'created_at' => gmdate( 'Y-m-d H:i:s', time() - 8 * DAY_IN_SECONDS ) ), array( 'id' => $id ) );
+		}
+		Storage::retention();
+		$this->assertSame( array(), Storage::entry( $failed ) );
+		$this->assertSame( 'subscribed', Storage::entry( $ok )['status'] );
+	}
+
+	public function test_upgrade_protects_legacy_data_with_a_verified_exact_address(): void {
+		global $wpdb;
+		$seal = static function ( string $data ): string {
+			$auth = defined( 'AUTH_KEY' ) && 'put your unique phrase here' !== AUTH_KEY ? AUTH_KEY : wp_salt( 'auth' );
+			$secure = defined( 'SECURE_AUTH_KEY' ) && 'put your unique phrase here' !== SECURE_AUTH_KEY ? SECURE_AUTH_KEY : wp_salt( 'secure_auth' );
+			$nonce = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
+			return 'v1.' . base64_encode( $nonce . sodium_crypto_secretbox( $data, $nonce, hash_hkdf( 'sha256', $auth . $secure, 32, 'tickloom-signups' ) ) );
+		};
+		$credentials = wp_json_encode( array( 'api_key' => 'previous-us20' ) );
+		$conn = 'conn_123456789abc';
+		update_option( Connections::OPTION, array( $conn => array( 'provider' => 'mailchimp', 'label' => 'Existing', 'sealed' => $seal( $credentials ) ) ), false );
+		update_option( Settings::OPTION, array( 'local_email' => true ), false );
+		$email = 'Mailbox@example.test';
+		$legacy = hash_hmac( 'sha256', strtolower( $email ), Secrets::site_key() );
+		$claim = array( 'form' => 1, 'connection' => $conn, 'source' => array( 'type' => 'shortcode', 'id' => 0 ), 'email_hmac' => $legacy, 'versions' => array(), 'page_url' => home_url( '/legacy/' ) );
+		$known = Storage::claim( $claim + array( 'uuid' => wp_generate_uuid4(), 'email_enc' => $seal( $email ) ) );
+		$unknown = Storage::claim( $claim + array( 'uuid' => wp_generate_uuid4(), 'email_enc' => '' ) );
+		$proof = bin2hex( random_bytes( 32 ) );
+		$payload = $seal( wp_json_encode( array( 'email' => $email, 'first_name' => 'Pending' ) ) );
+		$this->assertTrue( Confirmation_Store::reserve( $known, str_repeat( 'a', 64 ), $legacy, $proof, str_repeat( 'b', 64 ), $payload ) );
+		update_option( Storage::VERSION_OPTION, '2', false );
+		Storage::upgrade();
+		Storage::upgrade();
+		$this->assertSame( '3', get_option( Storage::VERSION_OPTION ) );
+		$this->assertStringStartsWith( 'v2.', Connections::all()[ $conn ]['sealed'] );
+		$this->assertSame( 'previous-us20', Connections::open( $conn )[1]['api_key'] );
+		$this->assertSame( '', Storage::entry( $known )['page_url'] );
+		$this->assertSame( $email, Secrets::decrypt( Storage::entry( $known )['email_enc'] ) );
+		$this->assertSame( Secrets::email_hmac( $email ), Confirmation_Store::by_token( $proof )['subject'] );
+		$this->assertStringStartsWith( 'v2.', Confirmation_Store::by_token( $proof )['payload'] );
+		$this->assertCount( 1, Privacy::export( $email )['data'] );
+		$this->assertSame( array(), Privacy::export( strtolower( $email ) )['data'] );
+		$this->assertSame( $legacy, Storage::entry( $unknown )['email_hmac'] );
+		$this->assertSame( '', Storage::entry( $unknown )['page_url'] );
 	}
 
 	private static function response( int $code, $body ): array {
