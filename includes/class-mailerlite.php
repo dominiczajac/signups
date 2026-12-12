@@ -65,6 +65,13 @@ final class Mailerlite implements Provider {
 		}
 		list( $code, $created ) = $this->call( $creds, '/subscribers', 'POST', $body );
 		$result                 = Result::http( $code );
-		return $result->accepted() && 'unconfirmed' === ( $created['data']['status'] ?? '' ) ? new Result( 'pending_confirmation' ) : $result;
+		if ( ! $result->accepted() ) {
+			return $result;
+		}
+		return match ( $created['data']['status'] ?? '' ) {
+			'active'      => $result,
+			'unconfirmed' => new Result( 'pending_confirmation' ),
+			default       => new Result( 'permanent_error', 'unconfirmed_delivery' ),
+		};
 	}
 }

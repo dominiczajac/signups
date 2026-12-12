@@ -8,7 +8,7 @@ import json
 from playwright.sync_api import expect
 
 
-def exercise(browser, base, fixture, wp, report, out, password):
+def exercise(browser, base, fixture, wp, report, out, password, page_cache=False):
     def context(**kwargs):
         ctx = browser.new_context(ignore_https_errors=True, **kwargs)
         ctx.route('**/*', lambda route: route.continue_() if route.request.url.startswith((base+'/', 'blob:', 'data:')) else route.abort())
@@ -31,9 +31,14 @@ def exercise(browser, base, fixture, wp, report, out, password):
     visitor = context()
     front = visitor.new_page()
     front.add_init_script("window.signupEvents=[]; document.addEventListener('tickloom:signup', e=>window.signupEvents.push(e.detail));")
+    visitor.request.get(fixture['pages']['block'])
     captured = visitor.request.get(fixture['pages']['block']).text()
     assert '<form class="tickloom-signup ' in captured and 'name="token"' not in captured
-    front.route(fixture['pages']['block'], lambda route: route.fulfill(status=200, content_type='text/html', body=captured))
+    if page_cache:
+        assert '<!-- super cache -->' in captured
+        assert visitor.request.get(fixture['pages']['block']).text() == captured
+    else:
+        front.route(fixture['pages']['block'], lambda route: route.fulfill(status=200, content_type='text/html', body=captured))
     front.goto(fixture['pages']['block'], wait_until='domcontentloaded')
     form = front.locator('form.tickloom-signup')
     with front.expect_response(lambda res:'/tickloom-signups/v1/token' in res.url) as reply:
@@ -48,6 +53,9 @@ def exercise(browser, base, fixture, wp, report, out, password):
     assert front.evaluate('window.signupEvents[0].source.type') == 'block'
     stored = front.evaluate("localStorage.getItem('tickloom.subscriber')")
     assert 'cached@example.test' not in stored and json.loads(stored)['forms'] == [fixture['forms'][0]]
+    if page_cache:
+        assert visitor.request.get(fixture['pages']['block']).text() == captured
+        report('WP-SUPER-CACHE', 'WP Super Cache served the same cached HTML before and after the submission while both REST endpoints returned no-store.')
     form.screenshot(path=str(out/'signups-form.png'))
     report('CACHED-BLOCK', 'The same captured HTML fetched a fresh token, submitted via WordPress and showed the coupon. No email was stored in browser state.', 'signups-form.png')
 

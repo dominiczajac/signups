@@ -38,10 +38,33 @@ final class Webhook implements Provider {
 			return $url;
 		}
 		$host = trim( $parts['host'], '[]' );
-		if ( filter_var( $host, FILTER_VALIDATE_IP ) && ! filter_var( $host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
+		if ( ! wp_http_validate_url( $url ) || ! self::public_host( $host ) ) {
 			return '';
 		}
-		return wp_http_validate_url( $url ) ? $url : '';
+		return $url;
+	}
+
+	/** Check both IPv4 and IPv6 records, including for the site's own hostname. */
+	private static function public_host( string $host ): bool {
+		$flags = defined( 'FILTER_FLAG_GLOBAL_RANGE' ) ? FILTER_FLAG_GLOBAL_RANGE : ( FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
+		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
+			return false !== filter_var( $host, FILTER_VALIDATE_IP, $flags );
+		}
+		if ( ! function_exists( 'dns_get_record' ) ) {
+			return false;
+		}
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A failed DNS lookup rejects the destination without writing its hostname to the PHP log.
+		$records = @dns_get_record( $host, DNS_A | DNS_AAAA );
+		if ( ! is_array( $records ) ) {
+			return false;
+		}
+		$addresses = array_merge( array_column( $records, 'ip' ), array_column( $records, 'ipv6' ) );
+		foreach ( $addresses as $address ) {
+			if ( false === filter_var( $address, FILTER_VALIDATE_IP, $flags ) ) {
+				return false;
+			}
+		}
+		return ! empty( $addresses );
 	}
 
 	private static function allow_private( string $url ): bool {

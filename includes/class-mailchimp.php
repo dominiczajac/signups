@@ -72,8 +72,11 @@ final class Mailchimp implements Provider {
 		if ( ! Result::http( $code )->accepted() ) {
 			return Result::http( $code );
 		}
-		$status = 'pending' === ( $member['status'] ?? $body['status_if_new'] ) ? 'pending_confirmation' : 'subscribed';
-		return $this->tags( $creds, $path, $target, $status );
+		$status = $member['status'] ?? '';
+		if ( ! in_array( $status, array( 'pending', 'subscribed' ), true ) ) {
+			return new Result( 'permanent_error', 'unconfirmed_delivery' );
+		}
+		return $this->tags( $creds, $path, $target, 'pending' === $status ? 'pending_confirmation' : 'subscribed' );
 	}
 
 	private function tags( array $creds, string $path, Target $target, string $status ): Result {

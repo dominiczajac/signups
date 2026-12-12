@@ -43,3 +43,58 @@ jobs:
           path: |
             dist/tickloom-signups.zip
             dist/tickloom-signups.json
+
+  minimum-platform:
+    runs-on: ubuntu-24.04
+    services:
+      database:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: signups_test
+          MARIADB_USER: signups_test
+          MARIADB_PASSWORD: disposable-test-database
+          MARIADB_RANDOM_ROOT_PASSWORD: '1'
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=3s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: mysqli, sodium, mbstring
+          tools: composer:v2
+      - name: Fetch WordPress 6.4 and its Core test library
+        run: |
+          curl --fail --silent --show-error --retry 2 https://wordpress.org/wordpress-6.4.zip -o "$RUNNER_TEMP/wordpress-6.4.zip"
+          unzip -q "$RUNNER_TEMP/wordpress-6.4.zip" -d "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/wp-tests/data/languages" "$RUNNER_TEMP/wp-tests/data/plugins"
+          svn export -q --non-interactive https://develop.svn.wordpress.org/tags/6.4/tests/phpunit/includes "$RUNNER_TEMP/wp-tests/includes"
+      - name: Run PHPUnit on the minimum supported platform
+        env:
+          SIGNUPS_TEST_DB_PORT: ${{ job.services.database.ports[3306] }}
+        run: |
+          composer install --no-interaction --prefer-dist
+          export WP_TESTS_DIR="$RUNNER_TEMP/wp-tests"
+          export WP_TESTS_CONFIG_FILE_PATH="$RUNNER_TEMP/wp-tests-config.php"
+          cat > "$WP_TESTS_CONFIG_FILE_PATH" <<'PHP'
+          <?php
+          $table_prefix = 'wp_signups_test_';
+          define( 'ABSPATH', getenv( 'RUNNER_TEMP' ) . '/wordpress/' );
+          define( 'DB_NAME', 'signups_test' );
+          define( 'DB_USER', 'signups_test' );
+          define( 'DB_PASSWORD', 'disposable-test-database' );
+          define( 'DB_HOST', '127.0.0.1:' . getenv( 'SIGNUPS_TEST_DB_PORT' ) );
+          define( 'DB_CHARSET', 'utf8mb4' );
+          define( 'DB_COLLATE', '' );
+          define( 'WP_DEBUG', true );
+          define( 'WP_TESTS_DOMAIN', 'wordpress.example.test' );
+          define( 'WP_TESTS_EMAIL', 'wp@example.test' );
+          define( 'WP_TESTS_TITLE', 'Signups tests' );
+          define( 'WP_PHP_BINARY', PHP_BINARY );
+          PHP
+          vendor/bin/phpunit --bootstrap tests/bootstrap.php tests/SignupsTest.php
