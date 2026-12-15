@@ -1,6 +1,6 @@
 === Tickloom Signups ===
 Contributors: ddoomm
-Tags: newsletter, mailchimp, signup form, email subscribe, gdpr
+Tags: newsletter, signup form, email marketing, email subscription, mailchimp
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
@@ -8,20 +8,26 @@ Stable tag: 1.1.0
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Collect email signups with a lightweight WordPress form and use the newsletter service you already have.
+Turn readers into newsletter subscribers with free WordPress signup forms. Connect your email service and offer a guide or coupon after signup.
 
 == Description ==
 
-Create a signup form, connect your email provider and place the form in a block, with a shortcode, or in a compatible Tickloom popup or bar. Tickloom Signups keeps the public page cacheable and sends the signup directly to the configured destination from WordPress.
+Give readers a way to stay in touch while they are still on your page. Place a short signup form below an article, invite shoppers to join your list from a promo bar or offer a guide on a landing page. Choose where each signup goes and what the visitor sees next.
 
-* Use a stacked form or a compact inline layout. Set labels, colors, consent statements and what visitors see after submitting.
-* Connect Mailchimp, MailerLite, GetResponse, ActiveCampaign, Sendy, Brevo or a signed HTTPS webhook.
-* Require email confirmation before sending a contact to the selected list. Release the configured signup offer after new membership is confirmed.
-* Keep a local history of delivery and accepted consent versions. Choose whether to keep an encrypted address in the history.
-* Show a confirmation, open a page on your site, offer a public media file, or display a coupon code.
-* Check the token route and site settings in Troubleshooting. Configure an optional subscriber flag for compatible Tickloom campaigns and a data layer event without names or email addresses.
+**Tickloom Signups is free and will stay free.** All features are included. Your email service handles newsletters and may charge for its own services.
 
-Tickloom Signups is free and does not send newsletter campaigns. Use your connected service for sending and managing your audience.
+= Grow your list with the tools you already use =
+
+* **Keep your existing mailing list.** Connect Mailchimp, MailerLite, GetResponse, ActiveCampaign, Sendy or Brevo. A signed HTTPS webhook can deliver signups to another service you control.
+* **Verify an address before adding it.** With email confirmation before delivery, WordPress waits for the recipient to confirm. You can offer a download or a coupon when the provider reports a new membership.
+* **Design once and reuse the form.** Choose an inline or stacked layout. Preview labels, colors, consent text and button changes as you edit. Insert the same form with a block or shortcode.
+* **See what happened to a signup.** Filter delivery records, check which consent text was accepted and export a CSV. Turn on email notifications if you want to hear about accepted signups.
+* **Collect only what you need.** First names, long-term address storage, page paths and browser memory are optional and off by default. Choose a retention period and use WordPress privacy tools for local requests.
+* **Keep the page cache on.** Each form requests a fresh token when someone interacts with it. A honeypot, a minimum completion time and request limits help filter automated submissions. Cloudflare Turnstile is optional.
+
+= Use the same form across your site =
+
+Select a published form in [Tickloom Popups](https://wordpress.org/plugins/tickloom-popups/) or [Tickloom Notification & Promo Bars](https://wordpress.org/plugins/tickloom-notification-promo-bars/). Add [Tickloom Countdown Timers](https://wordpress.org/plugins/tickloom-countdown-timers/) alongside an offer with a deadline. Signups also works on its own.
 
 == Installation ==
 
@@ -69,6 +75,30 @@ When a form requires verification, the browser loads Cloudflare's widget on inte
 
 == Frequently Asked Questions ==
 
+= How do I add the form to a page, footer or sidebar? =
+
+Choose the Tickloom Signup Form block and select a published form. You can also paste the shortcode from the editor into a shortcode-enabled area. Footer and sidebar placement depends on your theme.
+
+= Can I use my own email service? =
+
+Connect one of the six supported providers or send signups to a signed HTTPS webhook. You will need a working destination. Use your provider to manage unsubscribes and send newsletters.
+
+= Which double opt-in options are available? =
+
+WordPress confirmation before delivery is required for GetResponse, ActiveCampaign and Sendy, and optional for Mailchimp and MailerLite. Mailchimp also offers provider confirmation. MailerLite uses its API and integrations settings. For Brevo double opt-in, configure the template ID and HTTPS confirmation page. Review the provider settings to avoid sending two confirmation messages.
+
+= Why is a signup missing from my list? =
+
+Check the delivery log and the destination selected on the form. Ask the subscriber to check the inbox and spam folder for a confirmation email. Some providers process imports asynchronously. If delivery failed, run **Test connection** and check API permissions, provider limits and outbound HTTPS.
+
+= How can I reduce spam? =
+
+Enable the honeypot and set a minimum submission time. Review the form and site request limits before tightening them, especially if many visitors share a network. You can add Turnstile for forms that need extra protection.
+
+= Can I measure signups in Google Tag Manager or GA4? =
+
+Enable the optional data layer in Settings. Create a Google Tag Manager Custom Event trigger for `tickloom_signup` and connect it to your GA4 event tag. Check `tickloom_status` before counting a submission as a conversion. A pending request does not prove list membership. A form awaiting WordPress confirmation does not emit this event at submission. The event excludes names and email addresses. Configure consent and analytics in your own container.
+
 = Can I use a cache plugin or Cloudflare? =
 
 Yes. Exclude /wp-json/tickloom-signups/v1/* and the equivalent rest_route requests from page and CDN cache rules. Clear the pages that embed a form after changing it. The form fetches a short-lived token on interaction and checks its revision against the saved configuration.
@@ -114,6 +144,7 @@ The form list may show a review card at least seven days after you first visit t
 == Changelog ==
 
 = 1.1.0 =
+* Preview unsaved edits and check the form in different layouts before publishing.
 * Organize the editor into tabs, add companion banners to the sidebar, and share the Tickloom review schedule.
 * Minimize browser storage and page context by default, shorten failed-attempt retention, and improve Privacy Tools.
 * Protect data with a deployment key and keep distinct mailboxes separate in local privacy records.
