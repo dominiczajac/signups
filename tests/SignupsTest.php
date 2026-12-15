@@ -262,6 +262,7 @@ final class SignupsTest extends WP_UnitTestCase {
 		$credentials = array( 'api_key' => 'fixture-us20' );
 		$form = $this->form( 'mailchimp', 'audience', $credentials );
 		$second = $this->form( 'mailchimp', 'audience', $credentials, 'Second placement' );
+		update_option( Settings::OPTION, array( 'notification' => 'alerts@example.test' ), false );
 		$requests = 0;
 		$writes = 0;
 		$emails = array();
@@ -305,6 +306,9 @@ final class SignupsTest extends WP_UnitTestCase {
 			$this->assertSame( 'confirmed', Confirmation::accept( $match[1] )['state'] );
 			$this->assertSame( 1, $writes );
 			$this->assertCount( 1, $events );
+			$this->assertCount( 2, $emails, 'One invitation and one notification, including after a replay.' );
+			$this->assertStringContainsString( '#' . $form, $emails[1] );
+			$this->assertStringNotContainsString( $data['email'], $emails[1] );
 			$this->assertSame( array( 'type' => 'bar', 'id' => 51 ), array_values( $events )[0]['source'] );
 			$this->assertNull( Confirmation_Store::by_token( $match[1] )['payload'] );
 			$this->assertSame( 'confirmed', Storage::find( $form, $data['submission_id'] )['status'] );

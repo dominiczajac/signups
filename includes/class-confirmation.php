@@ -259,6 +259,7 @@ final class Confirmation {
 					'confirmed_at' => $at,
 				)
 			);
+			Submit::notify( (int) $entry['form_id'] );
 		}
 	}
 

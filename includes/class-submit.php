@@ -347,19 +347,28 @@ final class Submit {
 					'source'  => $source,
 				)
 			);
-			if ( is_email( $opts['notification'] ) && 'already_subscribed' !== $result->status ) {
-				wp_mail(
-					$opts['notification'],
-					__( 'A Tickloom signup was received', 'tickloom-signups' ),
-					sprintf(
-						/* translators: %d: form ID. */
-						__( 'A signup was received for form #%d. Open Tickloom Signups in WordPress for delivery details.', 'tickloom-signups' ),
-						$id
-					)
-				);
+			if ( 'already_subscribed' !== $result->status ) {
+				self::notify( $id );
 			}
 		}
 		return $public;
+	}
+
+	/** Send an optional receipt without the subscriber's contact details. */
+	public static function notify( int $id ): void {
+		$recipient = Settings::get()['notification'];
+		if ( ! is_string( $recipient ) || ! is_email( $recipient ) ) {
+			return;
+		}
+		wp_mail(
+			$recipient,
+			__( 'A Tickloom signup was received', 'tickloom-signups' ),
+			sprintf(
+				/* translators: %d: form ID. */
+				__( 'A signup was received for form #%d. Open Tickloom Signups in WordPress for delivery details.', 'tickloom-signups' ),
+				$id
+			)
+		);
 	}
 
 	/** Handle a native browser form with a signed, non-identifying status redirect. */
