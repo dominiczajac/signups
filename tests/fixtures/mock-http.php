@@ -6,6 +6,13 @@ if ( 'local' !== wp_get_environment_type() ) {
 add_filter(
 	'pre_http_request',
 	static function ( $pre, $request, $url ) {
+		if ( 'https://us90.api.mailchimp.com/3.0/lists/browser-audience/members/' . md5( 'browser-doi@example.test' ) === $url ) {
+			$code = 'PUT' === $request['method'] ? 200 : 404;
+			if ( 200 === $code ) {
+				update_option( 'tickloom_signups_test_verified_deliveries', 1 + (int) get_option( 'tickloom_signups_test_verified_deliveries' ), false );
+			}
+			return array( 'headers' => array(), 'body' => '{"status":"subscribed"}', 'response' => array( 'code' => $code ) );
+		}
 		if ( 'https://example.com/tickloom-signup-fixture' !== $url ) {
 			return $pre;
 		}
@@ -27,4 +34,17 @@ add_filter(
 	},
 	10,
 	3
+);
+add_filter(
+	'pre_wp_mail',
+	static function ( $pre, $args ) {
+		if ( ! in_array( 'browser-doi@example.test', (array) ( $args['to'] ?? array() ), true )
+			|| ! preg_match( '~https?://\S+/wp-admin/admin-post\.php\?action=tickloom_signups_confirm&key=[a-f0-9]{64}~', $args['message'], $match ) ) {
+			return $pre;
+		}
+		update_option( 'tickloom_signups_test_confirmation_url', $match[0], false );
+		return true;
+	},
+	10,
+	2
 );

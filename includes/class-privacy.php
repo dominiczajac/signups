@@ -26,7 +26,7 @@ final class Privacy {
 		wp_add_privacy_policy_content(
 			'Tickloom Signups',
 			wpautop(
-				esc_html__( 'When you submit a signup form, we send the email address, optional first name and configured signup details to our selected email service or webhook. We keep a local submission record with the date, delivery status, consent statement version and a keyed email hash. We store the email address locally in encrypted form only when enabled. The site may remember a submitted form in your browser. If enabled, Cloudflare Turnstile verifies the submission, and our tag manager can receive signup events without names or email addresses. Review the services and retention period configured for this site.', 'tickloom-signups' )
+				esc_html__( 'When you submit a signup form, our selected email service or webhook receives your email address and any enabled fields. A site confirmation uses our email delivery service and temporarily stores encrypted contact details. Its link expires after two days. The local log holds a keyed email hash, consent version, time and delivery details. The default log retention is 90 days, with failed attempts kept up to seven days. Scheduled cleanup enforces retention. Spam prevention uses a daily keyed hash of the network address for a ten-minute limit. The plugin does not retain the raw IP. The site can opt in to keeping an encrypted address, saving or sharing the page path, enabling Cloudflare Turnstile, or exposing an event without e-mail or name to its tag manager. If enabled, this browser can remember a successful signup for 30 days to hide related promotions. You can clear it in your browser’s site data settings. Privacy Tools cover records held by this site. Contact our site to ask about data held by the configured services.', 'tickloom-signups' )
 			)
 		);
 	}
@@ -51,10 +51,17 @@ final class Privacy {
 
 	/** Export consent evidence and submission details for the requester. */
 	public static function export( string $email, int $page = 1 ): array {
-		$rows = Storage::rows( array( 'email_hmac' => Secrets::email_hmac( $email ) ), max( 0, $page - 1 ) * 50, 50 );
+		if ( ! Secrets::configured() ) {
+			return array(
+				'data' => array(),
+				'done' => true,
+			);
+		}
+		$hmac = Secrets::email_hmac( $email );
+		$rows = Storage::rows( array( 'email_hmac' => $hmac ), max( 0, $page - 1 ) * 50, 50 );
 		$data = array();
 		foreach ( $rows as $row ) {
-			$data[] = array(
+			$item    = array(
 				'group_id'    => SLUG,
 				'group_label' => 'Tickloom Signups',
 				'item_id'     => 'tickloom-signup-' . $row['id'],
@@ -79,8 +86,26 @@ final class Privacy {
 						'name'  => __( 'Accepted consent statements', 'tickloom-signups' ),
 						'value' => implode( "\n", Storage::consent_text( $row['consent_version_ids'] ) ),
 					),
+					array(
+						'name'  => __( 'Source', 'tickloom-signups' ),
+						'value' => $row['source_type'] . ( $row['source_id'] ? ' #' . $row['source_id'] : '' ),
+					),
 				),
 			);
+			$contact = Confirmation_Store::contact( (int) $row['id'], $hmac );
+			$address = Secrets::decrypt( (string) $row['email_enc'] );
+			foreach ( array(
+				__( 'Email', 'tickloom-signups' )      => $contact['email'] ?? $address,
+				__( 'First name', 'tickloom-signups' ) => $contact['first_name'] ?? '',
+			) as $label => $value ) {
+				if ( is_string( $value ) && '' !== $value ) {
+					$item['data'][] = array(
+						'name'  => $label,
+						'value' => $value,
+					);
+				}
+			}
+			$data[] = $item;
 		}
 		return array(
 			'data' => $data,
@@ -88,9 +113,17 @@ final class Privacy {
 		);
 	}
 
-	/** Remove the local identifying fields and keep the anonymous consent record. */
+	/** Remove the matching local records and revoke outstanding confirmations. */
 	public static function erase( string $email ): array {
-		$hmac = Secrets::email_hmac( $email );
+		$hmac = Secrets::configured() ? Secrets::email_hmac( $email ) : '';
+		if ( '' === $hmac || ! Confirmation_Store::erase( $hmac ) ) {
+			return array(
+				'items_removed'  => false,
+				'items_retained' => true,
+				'messages'       => array( __( 'Tickloom Signups could not verify removal of local records. Check the data key and database, then retry.', 'tickloom-signups' ) ),
+				'done'           => true,
+			);
+		}
 		$rows = Storage::rows( array( 'email_hmac' => $hmac ), 0, 50 );
 		$done = 0;
 		foreach ( $rows as $row ) {
@@ -99,7 +132,7 @@ final class Privacy {
 		return array(
 			'items_removed'  => $done > 0,
 			'items_retained' => $done < count( $rows ),
-			'messages'       => array(),
+			'messages'       => $done < count( $rows ) ? array( __( 'Some Tickloom Signups records could not be removed. Check the database, then retry.', 'tickloom-signups' ) ) : array(),
 			'done'           => $done < count( $rows ) || count( $rows ) < 50,
 		);
 	}

@@ -16,7 +16,7 @@ args = parser.parse_args()
 out = args.output.resolve()
 out.parent.mkdir(parents=True, exist_ok=True)
 files = [root / n for n in ('LICENSE', 'readme.txt', 'uninstall.php', f'{slug}.php')]
-for directory, suffixes in [('includes', {'.php'}), ('assets', {'.js', '.css'}), ('blocks', {'.json'})]:
+for directory, suffixes in [('includes', {'.php'}), ('assets', {'.js', '.css', '.webp'}), ('blocks', {'.json'})]:
     folder = root / directory
     files.extend(p for p in folder.rglob('*') if p.is_file() and p.suffix in suffixes)
 contents = {}

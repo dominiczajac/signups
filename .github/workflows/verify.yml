@@ -70,8 +70,11 @@ jobs:
           tools: composer:v2
       - name: Fetch WordPress 6.4 and its Core test library
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends subversion
+          if ! command -v svn >/dev/null; then
+            ubuntu_sources=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
+            sudo apt-get "${ubuntu_sources[@]}" update -qq
+            sudo apt-get "${ubuntu_sources[@]}" install -y --no-install-recommends subversion
+          fi
           curl --fail --silent --show-error --retry 2 https://wordpress.org/wordpress-6.4.zip -o "$RUNNER_TEMP/wordpress-6.4.zip"
           unzip -q "$RUNNER_TEMP/wordpress-6.4.zip" -d "$RUNNER_TEMP"
           mkdir -p "$RUNNER_TEMP/wp-tests/data/languages" "$RUNNER_TEMP/wp-tests/data/plugins"

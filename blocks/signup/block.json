@@ -1,7 +1,7 @@
 {
   "apiVersion": 3,
   "name": "tickloom/signup-form",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "title": "Tickloom Signup Form",
   "category": "widgets",
   "icon": "email-alt",

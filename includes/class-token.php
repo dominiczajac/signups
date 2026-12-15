@@ -60,4 +60,19 @@ final class Token {
 	public static function receipt( int $form, string $code, int $until ): string {
 		return hash_hmac( 'sha256', 'receipt|' . $form . '|' . $code . '|' . $until, Secrets::site_key() );
 	}
+
+	/** Attest a source rendered by a companion's same-origin form frame. */
+	public static function source( int $form, string $revision, string $type, int $id, int $until ): string {
+		return $until . '.' . hash_hmac( 'sha256', "source|$form|$revision|$type|$id|$until", Secrets::site_key() );
+	}
+
+	public static function verify_source( $token, int $form, string $revision, array $source ): bool {
+		if ( ! is_string( $token ) || ! preg_match( '/^(\d{1,12})\.[0-9a-f]{64}$/D', $token, $parts ) ) {
+			return false;
+		}
+		$expires = (int) $parts[1];
+		$now     = time();
+		return $expires > $now && $expires <= $now + self::TTL
+			&& hash_equals( self::source( $form, $revision, $source['type'], $source['id'], $expires ), $token );
+	}
 }

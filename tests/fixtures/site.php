@@ -20,11 +20,20 @@ $base['success']['type'] = 'coupon';
 $base['success']['coupon_text'] = 'STUDIO20';
 $block_id = Forms::save( 0, 'Studio signup', 'publish', $base );
 $shortcode_id = Forms::save( 0, 'Studio shortcode signup', 'publish', $base );
+$confirm = $base;
+list( $confirm['connection_id'] ) = Connections::save( '', 'mailchimp', 'Verification fixture', array( 'api_key' => 'browserfixture-us90' ) );
+$confirm['target']['list_id'] = 'browser-audience';
+$confirm['target']['confirm_before_delivery'] = true;
+$confirm['success']['coupon_text'] = 'AFTER-DOI';
+$verified_form = Forms::save( 0, 'Site verification fixture', 'publish', $confirm );
+delete_option( 'tickloom_signups_test_confirmation_url' );
+update_option( 'tickloom_signups_test_verified_deliveries', 0, false );
 $pages = array();
 $page_ids = array();
 foreach ( array(
 	'block' => '<!-- wp:tickloom/signup-form {"formId":' . $block_id . '} /-->',
 	'shortcode' => '[tickloom_signup id="' . $shortcode_id . '"]',
+	'verification' => '[tickloom_signup id="' . $verified_form . '"]',
 	'plain' => '<p>A page without a signup form.</p>',
 ) as $type => $content ) {
 	$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'signup-' . $type, 'post_title' => 'Studio ' . $type, 'post_content' => $content ) );

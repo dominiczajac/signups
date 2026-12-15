@@ -82,9 +82,10 @@ final class Submit {
 		$now = time();
 		return new \WP_REST_Response(
 			array(
-				'token'       => Token::issue( $id, $revision, $now ),
-				'issued_at'   => $now,
-				'min_seconds' => $config['antispam']['min_seconds'],
+				'token'        => Token::issue( $id, $revision, $now ),
+				'issued_at'    => $now,
+				'min_seconds'  => $config['antispam']['min_seconds'],
+				'page_context' => self::needs_page_context( $config ),
 			)
 		);
 	}
@@ -95,9 +96,12 @@ final class Submit {
 		if ( ( null !== $origin && '' === Settings::same_site( $origin ) ) || strlen( $request->get_body() ) > 16384 ) {
 			return new \WP_REST_Response( self::error( 'invalid_request' ), 400 );
 		}
-		$data   = $request->get_json_params();
-		$result = self::run( is_array( $data ) ? $data : array(), false );
-		$status = 'error' !== $result['status'] ? 200 : match ( $result['code'] ) {
+		$data                          = $request->get_json_params();
+		$result                        = self::run( is_array( $data ) ? $data : array(), false );
+		$opts                          = Settings::get();
+		$result['remember_subscriber'] = (bool) $opts['remember_subscriber'];
+		$result['data_layer']          = (bool) $opts['data_layer'];
+		$status                        = 'error' !== $result['status'] ? 200 : match ( $result['code'] ) {
 			'rate_limited' => 429,
 			'unavailable'  => 404,
 			'stale_form', 'in_progress' => 409,
@@ -105,6 +109,12 @@ final class Submit {
 			default         => 422,
 		};
 		return new \WP_REST_Response( $result, $status );
+	}
+
+	private static function needs_page_context( array $config ): bool {
+		$settings = Settings::get();
+		$provider = Connections::all()[ $config['connection_id'] ]['provider'] ?? '';
+		return $settings['store_page_context'] || ( $settings['webhook_page_context'] && 'webhook' === $provider );
 	}
 
 	/** Return only translated code-owned messages. */
@@ -132,8 +142,11 @@ final class Submit {
 
 	/** Make a consistent public acknowledgement for new and existing contacts. */
 	public static function success( array $config, bool $pending ): array {
-		$entry  = $config['success'];
-		$type   = $entry['type'];
+		$entry = $config['success'];
+		$type  = $entry['type'];
+		if ( $pending && ! empty( $config['target']['confirm_before_delivery'] ) ) {
+			$type = 'message';
+		}
 		$action = array( 'type' => $type );
 		if ( 'redirect' === $type ) {
 			$action['url'] = $entry['redirect_url'];
@@ -224,9 +237,8 @@ final class Submit {
 		if ( ! is_string( $mail ) || strlen( $mail ) > 254 || ! is_email( trim( $mail ) ) ) {
 			return self::error( 'invalid_email' );
 		}
-		list( $local, $domain ) = explode( '@', trim( $mail ), 2 );
-		$mail                   = $local . '@' . strtolower( $domain );
-		$name                   = $config['fields']['first_name']['enabled'] ? Form_Config::text( $data['first_name'] ?? '', 100 ) : '';
+		$mail = Secrets::canonical_email( $mail );
+		$name = $config['fields']['first_name']['enabled'] ? Form_Config::text( $data['first_name'] ?? '', 100 ) : '';
 		if ( $config['fields']['first_name']['required'] && '' === $name ) {
 			return self::error( 'name_required' );
 		}
@@ -249,6 +261,9 @@ final class Submit {
 		if ( ! is_string( $uuid ) || ! preg_match( '/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/D', $uuid ) ) {
 			return self::error( 'invalid_request' );
 		}
+		if ( ! Secrets::configured() ) {
+			return self::error( 'provider_error' );
+		}
 		$hmac     = Secrets::email_hmac( $mail );
 		$previous = Storage::find( $id, $uuid );
 		if ( $previous ) {
@@ -258,14 +273,22 @@ final class Submit {
 		if ( ! $conn ) {
 			return self::error( 'provider_error' );
 		}
-		$source = $data['source']['type'] ?? 'shortcode';
-		$source = in_array( $source, array( 'block', 'shortcode', 'popup', 'bar', 'auto' ), true ) ? $source : 'shortcode';
-		$source = array(
+		$source  = $data['source']['type'] ?? 'shortcode';
+		$source  = in_array( $source, array( 'block', 'shortcode', 'popup', 'bar', 'auto' ), true ) ? $source : 'shortcode';
+		$source  = array(
 			'type' => $source,
 			'id'   => in_array( $source, array( 'popup', 'bar' ), true ) ? Form_Config::id( $data['source']['id'] ?? 0 ) : 0,
 		);
-		$page   = Settings::same_site( $data['page_url'] ?? '', true );
-		$opts   = Settings::get();
+		$confirm = ! empty( $config['target']['confirm_before_delivery'] );
+		if ( $confirm && in_array( $source['type'], array( 'popup', 'bar' ), true )
+			&& ( ! $source['id'] || ! Token::verify_source( $data['source_ticket'] ?? '', $id, $revision, $source ) ) ) {
+			$source = array(
+				'type' => 'shortcode',
+				'id'   => 0,
+			);
+		}
+		$opts = Settings::get();
+		$page = self::needs_page_context( $config ) ? Settings::page_path( $data['page_url'] ?? '' ) : '';
 		try {
 			$versions = Storage::consent_versions( $id, $accepted );
 			$enc      = ! empty( $opts['local_email'] ) ? Secrets::encrypt( $mail ) : '';
@@ -278,7 +301,7 @@ final class Submit {
 					'connection' => $config['connection_id'],
 					'source'     => $source,
 					'versions'   => $versions,
-					'page_url'   => $page,
+					'page_url'   => $opts['store_page_context'] ? $page : '',
 				)
 			);
 		} catch ( \Throwable $exception ) {
@@ -294,9 +317,20 @@ final class Submit {
 				'version_id' => $version,
 			);
 		}
+		$subscriber = new Subscriber( $mail, $name, $id, $uuid, $consents, $source, $opts['webhook_page_context'] && 'webhook' === $conn[0]->id() ? $page : '', gmdate( 'c' ) );
+		if ( $confirm ) {
+			$public = self::success( $config, true );
+			Storage::finish( $log, 'pending_confirmation', '', $public );
+			try {
+				Confirmation::invite( $log, $hmac, $config, $conn, $subscriber );
+			} catch ( \Throwable $exception ) {
+				Storage::confirmation_result( $log, 'failed', 'confirmation_email_failed' );
+			}
+			return $public;
+		}
 		list( $provider, $creds ) = $conn;
 		try {
-			$result = $provider->subscribe( $creds, new Subscriber( $mail, $name, $id, $uuid, $consents, $source, $page, gmdate( 'c' ) ), Target::from_config( $config['target'] ) );
+			$result = $provider->subscribe( $creds, $subscriber, Target::from_config( $config['target'] ) );
 		} catch ( \Throwable $exception ) {
 			$result = new Result( 'retryable_error', 'delivery_error' );
 		}
@@ -313,19 +347,28 @@ final class Submit {
 					'source'  => $source,
 				)
 			);
-			if ( is_email( $opts['notification'] ) && 'already_subscribed' !== $result->status ) {
-				wp_mail(
-					$opts['notification'],
-					__( 'A Tickloom signup was received', 'tickloom-signups' ),
-					sprintf(
-						/* translators: %d: form ID. */
-						__( 'A signup was received for form #%d. Open Tickloom Signups in WordPress for delivery details.', 'tickloom-signups' ),
-						$id
-					)
-				);
+			if ( 'already_subscribed' !== $result->status ) {
+				self::notify( $id );
 			}
 		}
 		return $public;
+	}
+
+	/** Send an optional receipt without the subscriber's contact details. */
+	public static function notify( int $id ): void {
+		$recipient = Settings::get()['notification'];
+		if ( ! is_string( $recipient ) || ! is_email( $recipient ) ) {
+			return;
+		}
+		wp_mail(
+			$recipient,
+			__( 'A Tickloom signup was received', 'tickloom-signups' ),
+			sprintf(
+				/* translators: %d: form ID. */
+				__( 'A signup was received for form #%d. Open Tickloom Signups in WordPress for delivery details.', 'tickloom-signups' ),
+				$id
+			)
+		);
 	}
 
 	/** Handle a native browser form with a signed, non-identifying status redirect. */
@@ -340,17 +383,18 @@ final class Submit {
 		$referer = isset( $_POST['return_to'] ) && is_string( $_POST['return_to'] ) ? Settings::same_site( wp_unslash( $_POST['return_to'] ) ) : '';
 		$origin  = isset( $_SERVER['HTTP_ORIGIN'] ) && is_string( $_SERVER['HTTP_ORIGIN'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_ORIGIN'] ) ) : '';
 		$form    = array(
-			'form_id'    => $id,
-			'email'      => $mail,
-			'first_name' => isset( $_POST['first_name'] ) && is_string( $_POST['first_name'] ) ? wp_unslash( $_POST['first_name'] ) : '',
-			'revision'   => isset( $_POST['revision'] ) && is_string( $_POST['revision'] ) ? wp_unslash( $_POST['revision'] ) : '',
-			'hp'         => isset( $_POST['hp'] ) && is_string( $_POST['hp'] ) ? wp_unslash( $_POST['hp'] ) : '',
-			'consents'   => isset( $_POST['consents'] ) && is_array( $_POST['consents'] ) ? array_slice( wp_unslash( $_POST['consents'] ), 0, 8, true ) : array(),
-			'source'     => array(
+			'form_id'       => $id,
+			'email'         => $mail,
+			'first_name'    => isset( $_POST['first_name'] ) && is_string( $_POST['first_name'] ) ? wp_unslash( $_POST['first_name'] ) : '',
+			'revision'      => isset( $_POST['revision'] ) && is_string( $_POST['revision'] ) ? wp_unslash( $_POST['revision'] ) : '',
+			'hp'            => isset( $_POST['hp'] ) && is_string( $_POST['hp'] ) ? wp_unslash( $_POST['hp'] ) : '',
+			'consents'      => isset( $_POST['consents'] ) && is_array( $_POST['consents'] ) ? array_slice( wp_unslash( $_POST['consents'] ), 0, 8, true ) : array(),
+			'source'        => array(
 				'type' => isset( $_POST['source_type'] ) && is_string( $_POST['source_type'] ) ? wp_unslash( $_POST['source_type'] ) : 'shortcode',
 				'id'   => isset( $_POST['source_id'] ) && is_string( $_POST['source_id'] ) ? wp_unslash( $_POST['source_id'] ) : 0,
 			),
-			'page_url'   => $referer,
+			'source_ticket' => isset( $_POST['source_ticket'] ) && is_string( $_POST['source_ticket'] ) ? wp_unslash( $_POST['source_ticket'] ) : '',
+			'page_url'      => $referer,
 		);
 		// phpcs:enable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$result = $origin && '' === Settings::same_site( $origin ) ? self::error( 'invalid_request' ) : self::run( $form, true );

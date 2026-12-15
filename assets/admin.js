@@ -39,24 +39,8 @@
     const editor = document.querySelector('[data-signup-editor]');
     if (editor) {
         const form = editor.querySelector('form');
-        const preview = editor.querySelector('[data-preview]');
         const value = name => form.elements.namedItem('config[' + name + ']')?.value || '';
         function render() {
-            const email = preview.querySelector('[data-preview-field=email]');
-            const name = preview.querySelector('[data-preview-field=name]');
-            email.querySelector('label').textContent = value('fields][email][label');
-            email.querySelector('input').placeholder = value('fields][email][placeholder');
-            name.hidden = !form.elements.namedItem('config[fields][first_name][enabled]').checked;
-            name.querySelector('label').textContent = value('fields][first_name][label');
-            preview.querySelector('button').textContent = value('button_label');
-            preview.classList.toggle('is-inline', value('layout') === 'inline');
-            for (const key of ['accent','text','bg']) {
-                const color = value('style][' + key);
-                if (/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(color) || (key === 'bg' && color === 'transparent')) {
-                    preview.style.setProperty('--tickloom-admin-' + key, color);
-                }
-            }
-            preview.style.setProperty('--tickloom-admin-radius', Math.min(48, Math.max(0, Number(value('style][radius')) || 0)) + 'px');
             const connection = value('connection_id');
             for (const option of form.querySelectorAll('[data-connection]')) option.disabled = option.dataset.connection !== connection;
         }
@@ -77,5 +61,9 @@
         } finally {
             probe.disabled = false;
         }
+    });
+    window.addEventListener('pageshow', event => {
+        const card = event.persisted && parent?.querySelector('[data-tickloom-review-card]');
+        if (card) card.hidden = true;
     });
 })();

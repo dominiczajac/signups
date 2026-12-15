@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** MailerLite subscriber and group support. */
-final class Mailerlite implements Provider {
+final class Mailerlite implements Membership_Provider {
 
 	public function id(): string {
 		return 'mailerlite';
@@ -39,8 +39,28 @@ final class Mailerlite implements Provider {
 		return 200 === $code ? Http_Client::names( (array) ( $response['data'] ?? array() ) ) : array();
 	}
 
+	/** Check exact group membership when the account performs its own opt-in. */
+	public function membership( array $creds, Subscriber $subscriber, Target $target ): Result {
+		list( $code, $body, $retry_after ) = $this->call( $creds, '/subscribers/' . rawurlencode( $subscriber->email ) );
+		if ( 404 === $code ) {
+			return new Result( 'unlisted' );
+		}
+		if ( 200 !== $code ) {
+			return Result::http( $code, true, $retry_after );
+		}
+		$groups = array_map( 'strval', array_column( (array) ( $body['data']['groups'] ?? array() ), 'id' ) );
+		if ( ! in_array( $target->list_id, $groups, true ) ) {
+			return new Result( 'unlisted' );
+		}
+		return match ( $body['data']['status'] ?? '' ) {
+			'active'      => new Result( 'already_subscribed' ),
+			'unconfirmed' => new Result( 'pending_confirmation' ),
+			default       => new Result( 'permanent_error', 'suppressed_contact' ),
+		};
+	}
+
 	public function subscribe( array $creds, Subscriber $subscriber, Target $target ): Result {
-		list( $found, $member ) = $this->call( $creds, '/subscribers/' . rawurlencode( $subscriber->email ) );
+		list( $found, $member, $retry_after ) = $this->call( $creds, '/subscribers/' . rawurlencode( $subscriber->email ) );
 		if ( 200 === $found ) {
 			$existing = $member['data']['status'] ?? '';
 			$groups   = array_map( 'strval', array_column( (array) ( $member['data']['groups'] ?? array() ), 'id' ) );
@@ -51,7 +71,7 @@ final class Mailerlite implements Provider {
 				return new Result( 'unconfirmed' === $existing ? 'pending_confirmation' : 'already_subscribed' );
 			}
 		} elseif ( 404 !== $found ) {
-			return Result::http( $found );
+			return Result::http( $found, true, $retry_after );
 		}
 		$body = array(
 			'email'  => $subscriber->email,
@@ -67,7 +87,7 @@ final class Mailerlite implements Provider {
 		}
 		return match ( $created['data']['status'] ?? '' ) {
 			'active'      => $result,
-			'unconfirmed' => new Result( 'pending_confirmation' ),
+			'unconfirmed' => new Result( 'pending_confirmation', $target->verified ? 'awaiting_membership' : '' ),
 			default       => new Result( 'permanent_error', 'unconfirmed_delivery' ),
 		};
 	}

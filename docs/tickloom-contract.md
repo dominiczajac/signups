@@ -13,7 +13,7 @@ The document event contains formId, status, code, source, and closeContainer. Th
 
 A same-origin redirectUrl can accompany a successful submission. The companion hosting the frame checks the target origin and performs the navigation on the containing page.
 
-The browser marker has version 1, an at timestamp in milliseconds, and a list of form IDs. It indicates that the browser submitted a signup the destination accepted, including requests awaiting confirmation. It is browser-local and is not authentication or proof of a subscription.
+Starting with Signups 1.1, browser memory is opt-in. The browser marker keeps version 1 for compatibility, an until timestamp in milliseconds, and a list containing only the most recent form ID. Signups writes it after a successful signup or completed site confirmation. Signups clears expired and legacy markers before companion scripts read them on WordPress pages. The marker serves display preferences only.
 
 A companion may hide optional campaigns for that browser. Popups use the marker for automatic triggers. A frame relays only its own validated signup event to the parent from the same origin. On pages without a compatible companion, the shortcode and block work independently.
 
