@@ -1,0 +1,30 @@
+{
+  "translation-revision-date": "2026-12-15 15:00+0000",
+  "generator": "Tickloom",
+  "source": "assets/block.js",
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "lang": "vi",
+        "plural-forms": "nplurals=1; plural=0;",
+        "domain": "messages"
+      },
+      "Signup form": [
+        "Biểu mẫu đăng ký"
+      ],
+      "Tickloom Signup Form": [
+        "Biểu mẫu đăng ký Tickloom"
+      ],
+      "Choose a form": [
+        "Chọn biểu mẫu"
+      ],
+      "Previously selected form": [
+        "Biểu mẫu đã chọn trước đó"
+      ],
+      "Select a published form. Preview the page to try the form.": [
+        "Chọn biểu mẫu đã xuất bản. Xem trước trang để thử biểu mẫu."
+      ]
+    }
+  }
+}

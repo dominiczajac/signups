@@ -1,0 +1,30 @@
+{
+  "translation-revision-date": "2026-12-15 15:00+0000",
+  "generator": "Tickloom",
+  "source": "assets/block.js",
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "lang": "zh_CN",
+        "plural-forms": "nplurals=1; plural=0;",
+        "domain": "messages"
+      },
+      "Signup form": [
+        "订阅表单"
+      ],
+      "Tickloom Signup Form": [
+        "Tickloom 订阅表单"
+      ],
+      "Choose a form": [
+        "选择表单"
+      ],
+      "Previously selected form": [
+        "之前选择的表单"
+      ],
+      "Select a published form. Preview the page to try the form.": [
+        "请选择已发布的表单。预览页面即可试用此表单。"
+      ]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "translation-revision-date": "2026-12-15 15:00+0000",
+  "generator": "Tickloom",
+  "source": "assets/block.js",
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "lang": "ru_RU",
+        "plural-forms": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);",
+        "domain": "messages"
+      },
+      "Signup form": [
+        "Форма подписки"
+      ],
+      "Tickloom Signup Form": [
+        "Форма подписки Tickloom"
+      ],
+      "Choose a form": [
+        "Выберите форму"
+      ],
+      "Previously selected form": [
+        "Ранее выбранная форма"
+      ],
+      "Select a published form. Preview the page to try the form.": [
+        "Выберите опубликованную форму. Чтобы проверить её, откройте предпросмотр страницы."
+      ]
+    }
+  }
+}

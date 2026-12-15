@@ -1,0 +1,30 @@
+{
+  "translation-revision-date": "2026-12-15 15:00+0000",
+  "generator": "Tickloom",
+  "source": "assets/block.js",
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "lang": "nl_NL",
+        "plural-forms": "nplurals=2; plural=(n != 1);",
+        "domain": "messages"
+      },
+      "Signup form": [
+        "Aanmeldformulier"
+      ],
+      "Tickloom Signup Form": [
+        "Tickloom-aanmeldformulier"
+      ],
+      "Choose a form": [
+        "Kies een formulier"
+      ],
+      "Previously selected form": [
+        "Eerder gekozen formulier"
+      ],
+      "Select a published form. Preview the page to try the form.": [
+        "Selecteer een gepubliceerd formulier. Test het in het paginavoorbeeld."
+      ]
+    }
+  }
+}

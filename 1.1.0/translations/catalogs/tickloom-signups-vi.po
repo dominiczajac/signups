@@ -1,0 +1,1279 @@
+# Copyright (C) 2026
+# This file is distributed under the GPL-3.0-only.
+msgid ""
+msgstr ""
+"Project-Id-Version: Tickloom Signups 1.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/tickloom-signups\n"
+"POT-Creation-Date: 2026-12-15T14:43:55+00:00\n"
+"PO-Revision-Date: 2026-12-15 15:00+0000\n"
+"Last-Translator: Tickloom translation project\n"
+"Language-Team: vi\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Domain: tickloom-signups\n"
+"X-Generator: Tickloom / polib\n"
+
+#. Plugin Name of the plugin
+#: tickloom-signups.php includes/class-admin-view.php:32
+msgid "Tickloom Signups"
+msgstr "Tickloom Signups"
+
+#. Description of the plugin
+#: tickloom-signups.php
+msgid ""
+"Collect newsletter signups with a lightweight WordPress form and send them "
+"to the email service you already use."
+msgstr ""
+"Thu thập đăng ký nhận bản tin bằng biểu mẫu WordPress gọn nhẹ và chuyển dữ "
+"liệu đến dịch vụ email bạn đang dùng."
+
+#: includes/class-activecampaign.php:27
+msgid "Account API URL"
+msgstr "URL API của tài khoản"
+
+#: includes/class-activecampaign.php:28 includes/class-mailerlite.php:26
+msgid "API token"
+msgstr "Mã thông báo API"
+
+#: includes/class-admin-suite.php:28
+msgid "Editor sections"
+msgstr "Các phần trong trình chỉnh sửa"
+
+#: includes/class-admin-suite.php:33
+msgid "Show all sections"
+msgstr "Hiện tất cả các phần"
+
+#: includes/class-admin-suite.php:46
+msgid "Other Tickloom plugins"
+msgstr "Các plugin Tickloom khác"
+
+#. translators: %s: companion plugin name.
+#: includes/class-admin-suite.php:55
+#, php-format
+msgid "View %s on WordPress.org"
+msgstr "Xem %s trên WordPress.org"
+
+#. translators: %s: companion plugin name.
+#: includes/class-admin-suite.php:59
+#, php-format
+msgid "Open %s"
+msgstr "Mở %s"
+
+#. translators: %s: companion plugin name.
+#: includes/class-admin-suite.php:63
+#, php-format
+msgid "Manage %s in WordPress"
+msgstr "Quản lý %s trong WordPress"
+
+#. translators: %s: companion plugin name.
+#: includes/class-admin-suite.php:77
+#, php-format
+msgid "Install %s"
+msgstr "Cài đặt %s"
+
+#: includes/class-admin-suite.php:86
+msgid "Active"
+msgstr "Đang hoạt động"
+
+#: includes/class-admin-suite.php:86 includes/class-admin-view.php:493
+msgid "Inactive"
+msgstr "Chưa kích hoạt"
+
+#: includes/class-admin-suite.php:111
+msgid "You cannot change this preference."
+msgstr "Bạn không thể thay đổi tùy chọn này."
+
+#: includes/class-admin-suite.php:116
+msgid "Choose a review reminder action."
+msgstr "Chọn cách xử lý lời nhắc đánh giá."
+
+#: includes/class-admin-suite.php:126
+msgid "The review preference could not be saved. Please try again."
+msgstr "Không thể lưu tùy chọn đánh giá. Vui lòng thử lại."
+
+#: includes/class-admin-suite.php:159
+msgid "Have you used Tickloom Signups on your site?"
+msgstr "Bạn đã dùng Tickloom Signups trên trang web của mình chưa?"
+
+#: includes/class-admin-suite.php:160
+msgid ""
+"Share an honest review on WordPress.org. Tell others what you used it for "
+"and what could be better."
+msgstr ""
+"Hãy chia sẻ đánh giá chân thực trên WordPress.org. Cho mọi người biết bạn "
+"dùng plugin để làm gì và điều gì có thể cải thiện."
+
+#: includes/class-admin-suite.php:163 includes/class-admin-suite.php:185
+msgid "Write a review"
+msgstr "Viết đánh giá"
+
+#: includes/class-admin-suite.php:164 includes/class-admin-suite.php:186
+msgid "Already reviewed"
+msgstr "Đã đánh giá"
+
+#: includes/class-admin-suite.php:166
+msgid "Remind me later"
+msgstr "Nhắc tôi sau"
+
+#: includes/class-admin-suite.php:168
+msgid "Don't ask again"
+msgstr "Không hỏi lại"
+
+#: includes/class-admin-suite.php:179
+msgid "Plugin reviews"
+msgstr "Đánh giá plugin"
+
+#: includes/class-admin-suite.php:181
+msgid "Review preference saved."
+msgstr "Đã lưu tùy chọn đánh giá."
+
+#: includes/class-admin-view.php:20
+msgid "Forms"
+msgstr "Biểu mẫu"
+
+#: includes/class-admin-view.php:21
+msgid "Connections"
+msgstr "Kết nối"
+
+#: includes/class-admin-view.php:22
+msgid "Log"
+msgstr "Nhật ký"
+
+#: includes/class-admin-view.php:23
+msgid "Settings"
+msgstr "Cài đặt"
+
+#: includes/class-admin-view.php:24 includes/class-admin-view.php:497
+msgid "Troubleshooting"
+msgstr "Khắc phục sự cố"
+
+#: includes/class-admin-view.php:58
+msgid "Signups sidebar"
+msgstr "Thanh bên Signups"
+
+#: includes/class-admin-view.php:128 includes/class-forms.php:26
+msgid "Signup forms"
+msgstr "Biểu mẫu đăng ký"
+
+#: includes/class-admin-view.php:129
+msgid "Add form"
+msgstr "Thêm biểu mẫu"
+
+#: includes/class-admin-view.php:133
+msgid "Create a form to start collecting signups."
+msgstr "Tạo biểu mẫu để bắt đầu nhận đăng ký."
+
+#: includes/class-admin-view.php:138
+msgid "Published"
+msgstr "Đã xuất bản"
+
+#: includes/class-admin-view.php:138
+msgid "Draft"
+msgstr "Bản nháp"
+
+#: includes/class-admin-view.php:141
+msgid "Move to trash"
+msgstr "Chuyển vào thùng rác"
+
+#: includes/class-admin-view.php:149
+msgid "Previous page"
+msgstr "Trang trước"
+
+#: includes/class-admin-view.php:153
+msgid "Next page"
+msgstr "Trang sau"
+
+#: includes/class-admin-view.php:162 includes/class-forms.php:85
+#: includes/class-submit.php:128
+msgid "This signup form is unavailable."
+msgstr "Biểu mẫu đăng ký này không khả dụng."
+
+#: includes/class-admin-view.php:169
+msgid "Choose a connection"
+msgstr "Chọn kết nối"
+
+#: includes/class-admin-view.php:174
+msgid "Back to forms"
+msgstr "Quay lại danh sách biểu mẫu"
+
+#: includes/class-admin-view.php:180 includes/class-admin-view.php:191
+msgid "Form fields"
+msgstr "Các trường biểu mẫu"
+
+#: includes/class-admin-view.php:181 includes/class-admin-view.php:274
+msgid "Appearance"
+msgstr "Giao diện"
+
+#: includes/class-admin-view.php:182 includes/class-admin-view.php:212
+msgid "Consents"
+msgstr "Sự đồng ý"
+
+#: includes/class-admin-view.php:183 includes/class-admin-view.php:233
+msgid "Delivery"
+msgstr "Chuyển dữ liệu"
+
+#: includes/class-admin-view.php:184 includes/class-admin-view.php:253
+msgid "After submission"
+msgstr "Sau khi gửi"
+
+#: includes/class-admin-view.php:185 includes/class-admin-view.php:292
+msgid "Spam protection"
+msgstr "Chống thư rác"
+
+#: includes/class-admin-view.php:193
+msgid "Form name"
+msgstr "Tên biểu mẫu"
+
+#: includes/class-admin-view.php:194
+msgid "Email label"
+msgstr "Nhãn trường email"
+
+#: includes/class-admin-view.php:195
+msgid "Email placeholder"
+msgstr "Văn bản gợi ý cho trường email"
+
+#: includes/class-admin-view.php:196
+msgid "Ask for a first name"
+msgstr "Hỏi tên"
+
+#: includes/class-admin-view.php:197
+msgid "Require first name"
+msgstr "Bắt buộc nhập tên"
+
+#: includes/class-admin-view.php:198
+msgid "First name label"
+msgstr "Nhãn trường tên"
+
+#: includes/class-admin-view.php:199
+msgid "Button label"
+msgstr "Nhãn nút"
+
+#: includes/class-admin-view.php:202
+msgid "Layout"
+msgstr "Bố cục"
+
+#: includes/class-admin-view.php:204
+msgid "Stacked"
+msgstr "Xếp dọc"
+
+#: includes/class-admin-view.php:205
+msgid "Inline"
+msgstr "Cùng một hàng"
+
+#: includes/class-admin-view.php:213
+msgid ""
+"Published forms need at least one required consent. A changed statement "
+"creates a new consent version."
+msgstr ""
+"Biểu mẫu đã xuất bản phải có ít nhất một mục bắt buộc đồng ý. Khi thay đổi "
+"nội dung, hệ thống sẽ tạo phiên bản mới."
+
+#. translators: %d is the consent position.
+#: includes/class-admin-view.php:224
+#, php-format
+msgid "Consent %d"
+msgstr "Mục đồng ý %d"
+
+#. translators: %d is the consent position.
+#: includes/class-admin-view.php:225
+msgid "Consent key"
+msgstr "Khóa mục đồng ý"
+
+#: includes/class-admin-view.php:226
+msgid "Consent statement"
+msgstr "Nội dung xin ý kiến đồng ý"
+
+#: includes/class-admin-view.php:228
+msgid "Required consent"
+msgstr "Bắt buộc đồng ý"
+
+#: includes/class-admin-view.php:234
+msgid "Connection"
+msgstr "Kết nối"
+
+#: includes/class-admin-view.php:235
+msgid "Audience, group or list ID"
+msgstr "ID đối tượng, nhóm hoặc danh sách"
+
+#: includes/class-admin-view.php:245
+msgid ""
+"Test the connection to load destination names. You can also paste an ID. "
+"Webhooks do not need a list."
+msgstr ""
+"Kiểm tra kết nối để tải tên các đích đến. Bạn cũng có thể dán ID. Webhook "
+"không cần danh sách."
+
+#: includes/class-admin-view.php:246
+msgid "Mailchimp tags, separated by commas"
+msgstr "Các thẻ Mailchimp, phân tách bằng dấu phẩy"
+
+#: includes/class-admin-view.php:247
+msgid "Request double opt-in (Mailchimp or Brevo)"
+msgstr "Yêu cầu xác nhận kép (Mailchimp hoặc Brevo)"
+
+#: includes/class-admin-view.php:248
+msgid ""
+"MailerLite uses its account setting for API and integrations. For Brevo, add"
+" the template ID and confirmation URL to the connection."
+msgstr ""
+"MailerLite dùng cài đặt tài khoản cho API và các tích hợp. Với Brevo, hãy "
+"thêm ID mẫu và URL xác nhận vào kết nối."
+
+#: includes/class-admin-view.php:249
+msgid "Confirm by email before delivery"
+msgstr "Xác nhận qua email trước khi chuyển dữ liệu"
+
+#: includes/class-admin-view.php:250
+msgid ""
+"WordPress emails a confirmation link and waits for the recipient before "
+"contacting the list. Required for GetResponse, ActiveCampaign and Sendy, "
+"optional for Mailchimp and MailerLite. The configured success action becomes"
+" available after a new list membership is confirmed."
+msgstr ""
+"WordPress gửi liên kết xác nhận qua email và đợi người nhận xác nhận trước "
+"khi liên hệ với dịch vụ quản lý danh sách. Bước này bắt buộc với "
+"GetResponse, ActiveCampaign và Sendy, tùy chọn với Mailchimp và MailerLite. "
+"Hành động đã chọn chỉ khả dụng sau khi xác nhận thành viên mới đã được thêm "
+"vào danh sách."
+
+#: includes/class-admin-view.php:257
+msgid "Success action"
+msgstr "Hành động khi thành công"
+
+#: includes/class-admin-view.php:259
+msgid "Show a message"
+msgstr "Hiện thông báo"
+
+#: includes/class-admin-view.php:260
+msgid "Redirect to a page"
+msgstr "Chuyển hướng đến một trang"
+
+#: includes/class-admin-view.php:261
+msgid "Show a media download link"
+msgstr "Hiện liên kết tải tệp đa phương tiện"
+
+#: includes/class-admin-view.php:262
+msgid "Show a coupon code"
+msgstr "Hiện mã giảm giá"
+
+#: includes/class-admin-view.php:266
+msgid "Success message"
+msgstr "Thông báo thành công"
+
+#: includes/class-admin-view.php:267
+msgid "Same-site redirect URL"
+msgstr "URL chuyển hướng trên cùng trang web"
+
+#: includes/class-admin-view.php:268
+msgid "Media Library attachment ID"
+msgstr "ID tệp đính kèm trong thư viện đa phương tiện"
+
+#: includes/class-admin-view.php:269
+msgid "Public coupon code"
+msgstr "Mã giảm giá công khai"
+
+#: includes/class-admin-view.php:270
+msgid "Close a linked popup or bar after signup"
+msgstr "Đóng cửa sổ bật lên hoặc thanh liên kết sau khi đăng ký"
+
+#: includes/class-admin-view.php:277
+msgid "Button color"
+msgstr "Màu nút"
+
+#: includes/class-admin-view.php:278
+msgid "Text color"
+msgstr "Màu chữ"
+
+#: includes/class-admin-view.php:279
+msgid "Background color"
+msgstr "Màu nền"
+
+#: includes/class-admin-view.php:288
+msgid "Corner radius in pixels"
+msgstr "Bán kính bo góc theo pixel"
+
+#: includes/class-admin-view.php:294
+msgid "Enable the honeypot"
+msgstr "Bật bẫy bot (honeypot)"
+
+#: includes/class-admin-view.php:295
+msgid "Minimum seconds before submitting"
+msgstr "Số giây chờ tối thiểu trước khi gửi"
+
+#: includes/class-admin-view.php:296
+msgid "Require Cloudflare Turnstile"
+msgstr "Yêu cầu Cloudflare Turnstile"
+
+#: includes/class-admin-view.php:299
+msgid "Save form"
+msgstr "Lưu biểu mẫu"
+
+#: includes/class-admin-view.php:299
+msgid "Publish form"
+msgstr "Xuất bản biểu mẫu"
+
+#: includes/class-admin-view.php:300
+msgid "Save as draft"
+msgstr "Lưu bản nháp"
+
+#: includes/class-admin-view.php:316
+msgid "Form state"
+msgstr "Trạng thái biểu mẫu"
+
+#: includes/class-admin-view.php:318
+msgid "Ready to fill"
+msgstr "Sẵn sàng điền"
+
+#: includes/class-admin-view.php:319
+msgid "Validation error"
+msgstr "Lỗi xác thực"
+
+#: includes/class-admin-view.php:320
+msgid "Awaiting confirmation"
+msgstr "Đang chờ xác nhận"
+
+#: includes/class-admin-view.php:321
+msgid "Successful signup"
+msgstr "Đăng ký thành công"
+
+#: includes/class-admin-view.php:329
+msgid "Shortcode"
+msgstr "Mã ngắn"
+
+#: includes/class-admin-view.php:332
+msgid "Copy shortcode"
+msgstr "Sao chép mã ngắn"
+
+#: includes/class-admin-view.php:333
+msgid "Shortcode copied."
+msgstr "Đã sao chép mã ngắn."
+
+#: includes/class-admin-view.php:348
+msgid "Email service connections"
+msgstr "Kết nối dịch vụ email"
+
+#: includes/class-admin-view.php:350
+msgid "Copy this webhook signing secret now. You can rotate it later."
+msgstr ""
+"Hãy sao chép khóa bí mật dùng để ký webhook ngay bây giờ. Bạn có thể thay "
+"khóa sau."
+
+#: includes/class-admin-view.php:364
+msgid "Test connection"
+msgstr "Kiểm tra kết nối"
+
+#: includes/class-admin-view.php:368
+msgid "Rotate webhook secret"
+msgstr "Đổi khóa bí mật của webhook"
+
+#: includes/class-admin-view.php:369
+msgid "Remove"
+msgstr "Xóa"
+
+#: includes/class-admin-view.php:376
+msgid "Edit connection"
+msgstr "Sửa kết nối"
+
+#: includes/class-admin-view.php:376
+msgid "Add a connection"
+msgstr "Thêm kết nối"
+
+#: includes/class-admin-view.php:379
+msgid "Connection name"
+msgstr "Tên kết nối"
+
+#: includes/class-admin-view.php:383
+msgid "Email service"
+msgstr "Dịch vụ email"
+
+#: includes/class-admin-view.php:402
+msgid "Leave a credential blank to keep its stored value."
+msgstr "Để trống trường thông tin xác thực nếu muốn giữ giá trị đã lưu."
+
+#: includes/class-admin-view.php:403
+msgid "Save connection"
+msgstr "Lưu kết nối"
+
+#: includes/class-admin-view.php:414
+msgid "Site settings"
+msgstr "Cài đặt trang web"
+
+#: includes/class-admin-view.php:417
+msgid "Keep an encrypted local copy of email addresses"
+msgstr "Lưu bản sao địa chỉ email đã mã hóa trên máy chủ trang web"
+
+#: includes/class-admin-view.php:418
+msgid "Keep the signup page path in the local log"
+msgstr "Lưu đường dẫn trang đăng ký trong nhật ký cục bộ"
+
+#: includes/class-admin-view.php:419
+msgid "Include the signup page path in webhook deliveries"
+msgstr "Gửi kèm đường dẫn trang đăng ký qua webhook"
+
+#: includes/class-admin-view.php:420
+msgid ""
+"Remember successful signups in this browser for 30 days so compatible "
+"promotions can stay hidden"
+msgstr ""
+"Ghi nhớ đăng ký thành công trong trình duyệt này trong 30 ngày để tiếp tục "
+"ẩn các chương trình khuyến mãi tương thích"
+
+#: includes/class-admin-view.php:421
+msgid "Keep submission logs for this many days"
+msgstr "Số ngày lưu nhật ký gửi biểu mẫu"
+
+#: includes/class-admin-view.php:422
+msgid "Attempts per form and address within 10 minutes"
+msgstr "Số lần thử cho mỗi địa chỉ trên từng biểu mẫu trong 10 phút"
+
+#: includes/class-admin-view.php:423
+msgid "Attempts across forms per address within 10 minutes"
+msgstr "Số lần thử cho mỗi địa chỉ trên tất cả biểu mẫu trong 10 phút"
+
+#: includes/class-admin-view.php:424
+msgid "Turnstile site key"
+msgstr "Khóa trang web Turnstile"
+
+#: includes/class-admin-view.php:425
+msgid "Turnstile secret"
+msgstr "Khóa bí mật Turnstile"
+
+#: includes/class-admin-view.php:426
+msgid "Remove stored Turnstile secret"
+msgstr "Xóa khóa bí mật Turnstile đã lưu"
+
+#: includes/class-admin-view.php:427
+msgid "Push signup events without names or email addresses to dataLayer"
+msgstr "Gửi sự kiện đăng ký đến dataLayer mà không kèm tên hoặc địa chỉ email"
+
+#: includes/class-admin-view.php:428
+msgid "Notify this email address of accepted signups (optional)"
+msgstr "Thông báo các đăng ký được chấp nhận đến địa chỉ email này (tùy chọn)"
+
+#: includes/class-admin-view.php:429
+msgid "Delete forms, connections, settings and logs when uninstalling"
+msgstr "Xóa biểu mẫu, kết nối, cài đặt và nhật ký khi gỡ cài đặt"
+
+#: includes/class-admin-view.php:431
+msgid ""
+"Turning off local address or page path storage clears that field from past "
+"submissions. Failed attempts are kept for at most seven days with working "
+"scheduled cleanup. Clear page and CDN caches after changing browser memory "
+"settings."
+msgstr ""
+"Khi tắt tính năng lưu cục bộ địa chỉ hoặc đường dẫn trang, trường tương ứng "
+"cũng sẽ bị xóa khỏi các lượt gửi trước đó. Nếu tác vụ dọn dẹp theo lịch hoạt"
+" động, các lần thử thất bại được lưu tối đa bảy ngày. Xóa bộ nhớ đệm của "
+"trang và CDN sau khi thay đổi cài đặt ghi nhớ của trình duyệt."
+
+#: includes/class-admin-view.php:432
+msgid "Save settings"
+msgstr "Lưu cài đặt"
+
+#: includes/class-admin-view.php:455
+msgid "Submission log"
+msgstr "Nhật ký gửi biểu mẫu"
+
+#: includes/class-admin-view.php:458 includes/class-privacy.php:70
+msgid "Form ID"
+msgstr "ID biểu mẫu"
+
+#: includes/class-admin-view.php:459 includes/class-privacy.php:78
+msgid "Status"
+msgstr "Trạng thái"
+
+#: includes/class-admin-view.php:459
+msgid "All statuses"
+msgstr "Tất cả trạng thái"
+
+#: includes/class-admin-view.php:460
+msgid "From date (UTC)"
+msgstr "Từ ngày (UTC)"
+
+#: includes/class-admin-view.php:461
+msgid "To date (UTC)"
+msgstr "Đến ngày (UTC)"
+
+#: includes/class-admin-view.php:462
+msgid "Filter log"
+msgstr "Lọc nhật ký"
+
+#: includes/class-admin-view.php:469
+msgid "Export CSV"
+msgstr "Xuất CSV"
+
+#: includes/class-admin-view.php:487
+msgid "Sodium encryption"
+msgstr "Mã hóa Sodium"
+
+#: includes/class-admin-view.php:487
+msgid "Available"
+msgstr "Khả dụng"
+
+#: includes/class-admin-view.php:487
+msgid "Unavailable"
+msgstr "Không khả dụng"
+
+#: includes/class-admin-view.php:488
+msgid "Data protection key"
+msgstr "Khóa bảo vệ dữ liệu"
+
+#: includes/class-admin-view.php:488
+msgid "Ready"
+msgstr "Sẵn sàng"
+
+#: includes/class-admin-view.php:488
+msgid "Configuration required"
+msgstr "Cần cấu hình"
+
+#: includes/class-admin-view.php:489
+msgid "Next retention task"
+msgstr "Lần dọn dẹp dữ liệu tiếp theo"
+
+#: includes/class-admin-view.php:489
+msgid "Not scheduled"
+msgstr "Chưa lên lịch"
+
+#: includes/class-admin-view.php:498
+msgid ""
+"Keep normal page caching enabled. Exclude the Tickloom Signups REST path and"
+" its rest_route equivalent from page and CDN cache rules. Clear pages with "
+"an embedded form after editing that form or its consent copy."
+msgstr ""
+"Giữ bộ nhớ đệm trang thông thường ở trạng thái bật. Loại trừ đường dẫn REST "
+"của Tickloom Signups và đường dẫn rest_route tương ứng khỏi quy tắc bộ nhớ "
+"đệm trang và CDN. Sau khi sửa biểu mẫu hoặc nội dung đồng ý, hãy xóa bộ nhớ "
+"đệm của các trang có nhúng biểu mẫu."
+
+#: includes/class-admin-view.php:500
+msgid ""
+"For hosting errors, verify that PHP sodium is installed and that outbound "
+"HTTPS to the selected service is permitted. Check the scheduled retention "
+"event in WP-Cron."
+msgstr ""
+"Nếu gặp lỗi máy chủ, hãy kiểm tra xem tiện ích PHP sodium đã được cài đặt và"
+" kết nối HTTPS đi đến dịch vụ đã chọn có được phép hay không. Kiểm tra tác "
+"vụ dọn dẹp theo lịch trong WP-Cron."
+
+#: includes/class-admin-view.php:502
+msgid ""
+"Ask your host to configure strong WordPress authentication keys or set "
+"TICKLOOM_SIGNUPS_DATA_KEY to a randomly generated 32-byte secret encoded as "
+"64 hex characters in wp-config.php. Keep the existing authentication keys in"
+" place when migrating stored data."
+msgstr ""
+"Yêu cầu nhà cung cấp dịch vụ lưu trữ cấu hình khóa xác thực WordPress mạnh "
+"hoặc đặt TICKLOOM_SIGNUPS_DATA_KEY trong wp-config.php thành khóa bí mật "
+"ngẫu nhiên dài 32 byte mã hóa bằng 64 ký tự thập lục phân. Giữ nguyên khóa "
+"xác thực hiện tại khi di chuyển dữ liệu đã lưu."
+
+#: includes/class-admin-view.php:506
+msgid "The token route could not be reached."
+msgstr "Không thể truy cập đường dẫn cấp mã thông báo."
+
+#: includes/class-admin-view.php:506
+msgid "Check cache headers"
+msgstr "Kiểm tra tiêu đề bộ nhớ đệm"
+
+#: includes/class-admin-view.php:509
+msgid "Publish a form to check its public token route."
+msgstr "Xuất bản biểu mẫu để kiểm tra đường dẫn công khai cấp mã thông báo."
+
+#: includes/class-admin-view.php:511
+msgid "Copy-safe diagnostic report"
+msgstr "Báo cáo chẩn đoán an toàn để sao chép"
+
+#: includes/class-admin-view.php:514
+msgid "Copy report"
+msgstr "Sao chép báo cáo"
+
+#: includes/class-admin-view.php:515
+msgid "Report copied."
+msgstr "Đã sao chép báo cáo."
+
+#: includes/class-admin.php:78
+msgid "You cannot preview this signup form."
+msgstr "Bạn không có quyền xem trước biểu mẫu đăng ký này."
+
+#: includes/class-admin.php:86
+msgid "Check the signup form fields."
+msgstr "Kiểm tra các trường trong biểu mẫu đăng ký."
+
+#: includes/class-admin.php:95
+msgid "Signup form design preview"
+msgstr "Xem trước thiết kế biểu mẫu đăng ký"
+
+#: includes/class-admin.php:99 assets/block.js:25
+msgid "Signup form"
+msgstr "Biểu mẫu đăng ký"
+
+#: includes/class-admin.php:113
+msgid "You cannot change these settings."
+msgstr "Bạn không thể thay đổi các cài đặt này."
+
+#: includes/class-admin.php:123
+msgid "Settings saved."
+msgstr "Đã lưu cài đặt."
+
+#: includes/class-admin.php:157
+msgid "Connection verified and destination list refreshed."
+msgstr "Đã xác minh kết nối và làm mới danh sách đích."
+
+#: includes/class-admin.php:157
+msgid ""
+"The connection could not be verified. Check the credentials and provider "
+"settings."
+msgstr ""
+"Không thể xác minh kết nối. Hãy kiểm tra thông tin xác thực và cài đặt nhà "
+"cung cấp."
+
+#: includes/class-admin.php:171
+msgid "This action is unavailable."
+msgstr "Hành động này không khả dụng."
+
+#: includes/class-admin.php:178
+msgid "The action could not be completed."
+msgstr "Không thể hoàn tất hành động."
+
+#: includes/class-admin.php:192
+msgid ""
+"Local email storage needs PHP sodium and a secure data key. See "
+"Troubleshooting."
+msgstr ""
+"Lưu địa chỉ email cục bộ cần PHP sodium và khóa dữ liệu an toàn. Xem phần "
+"Khắc phục sự cố."
+
+#: includes/class-admin.php:269
+msgid "You cannot access these settings."
+msgstr "Bạn không có quyền truy cập các cài đặt này."
+
+#: includes/class-brevo.php:27 includes/class-getresponse.php:26
+#: includes/class-mailchimp.php:25 includes/class-sendy.php:28
+msgid "API key"
+msgstr "Khóa API"
+
+#: includes/class-brevo.php:28
+msgid "Double opt-in template ID"
+msgstr "ID mẫu xác nhận kép"
+
+#: includes/class-brevo.php:29
+msgid "Double opt-in confirmation URL"
+msgstr "URL xác nhận kép"
+
+#: includes/class-confirmation.php:59 includes/class-confirmation.php:315
+msgid "Confirm your signup"
+msgstr "Xác nhận đăng ký của bạn"
+
+#. translators: %s: link to finish confirming a signup.
+#: includes/class-confirmation.php:62
+#, php-format
+msgid ""
+"Open this link to confirm your signup. It expires in two days.\n"
+"\n"
+"%s\n"
+"\n"
+"If you did not request this, you can ignore this email."
+msgstr ""
+"Mở liên kết này để xác nhận đăng ký. Liên kết sẽ hết hạn sau hai ngày.\n"
+"\n"
+"%s\n"
+"\n"
+"Nếu bạn không yêu cầu đăng ký, hãy bỏ qua email này."
+
+#: includes/class-confirmation.php:284
+msgid "This signup link is unavailable or has expired."
+msgstr "Liên kết đăng ký không khả dụng hoặc đã hết hạn."
+
+#: includes/class-confirmation.php:289
+msgid "Continue to confirm your signup or view the result."
+msgstr "Tiếp tục để xác nhận đăng ký hoặc xem kết quả."
+
+#: includes/class-confirmation.php:301
+msgid "Your email has been verified."
+msgstr "Địa chỉ email của bạn đã được xác minh."
+
+#: includes/class-confirmation.php:307
+msgid ""
+"Your email is verified. Return to this link to check your signup after the "
+"email service completes it."
+msgstr ""
+"Địa chỉ email đã được xác minh. Mở lại liên kết này để kiểm tra đăng ký sau "
+"khi dịch vụ email xử lý xong."
+
+#: includes/class-confirmation.php:310
+msgid ""
+"Your email is verified. The site could not verify the signup with its email "
+"service."
+msgstr ""
+"Địa chỉ email đã được xác minh. Trang web không thể xác minh đăng ký với "
+"dịch vụ email."
+
+#: includes/class-confirmation.php:312
+msgid ""
+"This signup form has changed. Open the original page and submit the current "
+"form."
+msgstr ""
+"Biểu mẫu đăng ký đã thay đổi. Hãy mở trang gốc và gửi biểu mẫu hiện tại."
+
+#: includes/class-confirmation.php:339 includes/class-confirmation.php:346
+msgid "Continue"
+msgstr "Tiếp tục"
+
+#: includes/class-confirmation.php:344 includes/class-frontend.php:141
+#: includes/class-frontend.php:213
+msgid "Download your file"
+msgstr "Tải tệp xuống"
+
+#: includes/class-connections.php:79
+msgid "Choose an available delivery connection before publishing."
+msgstr "Chọn kết nối chuyển dữ liệu khả dụng trước khi xuất bản."
+
+#: includes/class-connections.php:84
+msgid "Choose or enter the destination list, audience or group ID."
+msgstr "Chọn hoặc nhập ID danh sách, đối tượng hoặc nhóm đích."
+
+#: includes/class-connections.php:88
+msgid ""
+"Confirmation before delivery needs a supported connection and PHP sodium."
+msgstr ""
+"Xác nhận trước khi chuyển dữ liệu cần kết nối được hỗ trợ và PHP sodium."
+
+#: includes/class-connections.php:91
+msgid "Enable confirmation before delivery for this connection."
+msgstr "Bật xác nhận trước khi chuyển dữ liệu cho kết nối này."
+
+#: includes/class-connections.php:96
+msgid "Enter a numeric ActiveCampaign list ID."
+msgstr "Nhập ID danh sách ActiveCampaign dạng số."
+
+#: includes/class-connections.php:101
+msgid ""
+"Brevo needs a numeric list ID. Double opt-in also needs a template and "
+"confirmation URL."
+msgstr ""
+"Brevo yêu cầu ID danh sách dạng số. Xác nhận kép còn yêu cầu mẫu và URL xác "
+"nhận."
+
+#: includes/class-connections.php:104
+msgid "Add at least one required consent statement before publishing."
+msgstr "Thêm ít nhất một mục bắt buộc đồng ý trước khi xuất bản."
+
+#: includes/class-connections.php:110
+msgid "Complete the selected success action before publishing."
+msgstr "Hoàn tất cấu hình hành động khi thành công trước khi xuất bản."
+
+#: includes/class-connections.php:114
+msgid "Add the Turnstile site key and secret in Settings first."
+msgstr ""
+"Trước tiên, thêm khóa trang web và khóa bí mật Turnstile trong phần Cài đặt."
+
+#: includes/class-connections.php:124
+msgid "Choose a supported connection."
+msgstr "Chọn một kết nối được hỗ trợ."
+
+#: includes/class-connections.php:127
+msgid "Delete an unused connection before adding another."
+msgstr "Xóa một kết nối không dùng trước khi thêm kết nối mới."
+
+#: includes/class-connections.php:141
+msgid "Enter a public HTTPS webhook URL."
+msgstr "Nhập URL HTTPS công khai của webhook."
+
+#: includes/class-connections.php:150
+msgid "Enter a valid API credential."
+msgstr "Nhập thông tin xác thực API hợp lệ."
+
+#: includes/class-connections.php:157
+msgid "Enter the HTTPS API URL for this account or installation."
+msgstr "Nhập URL HTTPS của API cho tài khoản hoặc bản cài đặt này."
+
+#: includes/class-connections.php:162
+msgid "Enter a numeric Sendy brand ID."
+msgstr "Nhập ID thương hiệu Sendy dạng số."
+
+#: includes/class-connections.php:168
+msgid "Enter an HTTPS confirmation URL."
+msgstr "Nhập URL xác nhận dùng HTTPS."
+
+#: includes/class-design-preview.php:28
+msgid "Unsaved design preview"
+msgstr "Xem trước thiết kế chưa lưu"
+
+#: includes/class-design-preview.php:29
+msgid "Updating preview…"
+msgstr "Đang cập nhật bản xem trước…"
+
+#: includes/class-design-preview.php:30
+msgid "Preview updated. Changes are unsaved."
+msgstr "Đã cập nhật bản xem trước. Các thay đổi chưa được lưu."
+
+#: includes/class-design-preview.php:31
+msgid "Preview could not be updated. Check the editor fields and try again."
+msgstr ""
+"Không thể cập nhật bản xem trước. Hãy kiểm tra các trường trong trình chỉnh "
+"sửa rồi thử lại."
+
+#: includes/class-design-preview.php:33
+msgid "Live preview"
+msgstr "Xem trước trực tiếp"
+
+#: includes/class-design-preview.php:35
+msgid "Viewport"
+msgstr "Khung nhìn"
+
+#: includes/class-design-preview.php:37
+msgid "Mobile · 390 px"
+msgstr "Điện thoại · 390 px"
+
+#: includes/class-design-preview.php:38
+msgid "Tablet · 768 px"
+msgstr "Máy tính bảng · 768 px"
+
+#: includes/class-design-preview.php:39
+msgid "Desktop · 1280 px"
+msgstr "Máy tính · 1280 px"
+
+#: includes/class-design-preview.php:51
+msgid "Expand preview"
+msgstr "Mở rộng bản xem trước"
+
+#: includes/class-design-preview.php:52
+msgid "Close preview"
+msgstr "Đóng bản xem trước"
+
+#: includes/class-design-preview.php:53
+msgid "Refresh"
+msgstr "Làm mới"
+
+#: includes/class-design-preview.php:57
+msgid "Enable JavaScript to see the live preview."
+msgstr "Bật JavaScript để xem trước trực tiếp."
+
+#: includes/class-form-config.php:23 includes/class-privacy.php:98
+msgid "Email"
+msgstr "Email"
+
+#: includes/class-form-config.php:29 includes/class-privacy.php:99
+msgid "First name"
+msgstr "Tên"
+
+#: includes/class-form-config.php:32
+msgid "Subscribe"
+msgstr "Đăng ký"
+
+#: includes/class-form-config.php:38
+msgid "I agree to receive the newsletter."
+msgstr "Tôi đồng ý nhận bản tin."
+
+#: includes/class-form-config.php:53
+msgid "Thanks for signing up. Check your inbox for the next step."
+msgstr ""
+"Cảm ơn bạn đã đăng ký. Hãy kiểm tra hộp thư đến để biết bước tiếp theo."
+
+#: includes/class-form-config.php:144
+msgid ""
+"Use a distinct consent key and a statement of up to 4,000 bytes for each "
+"consent."
+msgstr "Dùng khóa riêng và nội dung tối đa 4.000 byte cho mỗi mục đồng ý."
+
+#: includes/class-form-config.php:148
+msgid "Enter a consent statement."
+msgstr "Nhập nội dung xin ý kiến đồng ý."
+
+#: includes/class-form-config.php:160
+msgid "Choose a saved connection."
+msgstr "Chọn kết nối đã lưu."
+
+#: includes/class-form-config.php:165
+msgid "Enter a valid audience, group or list ID."
+msgstr "Nhập ID đối tượng, nhóm hoặc danh sách hợp lệ."
+
+#: includes/class-forms.php:89
+msgid "The form settings exceed the size limit."
+msgstr "Cài đặt biểu mẫu vượt quá giới hạn kích thước."
+
+#: includes/class-forms.php:96
+msgid "Untitled form"
+msgstr "Biểu mẫu chưa có tiêu đề"
+
+#: includes/class-forms.php:102
+msgid "The form could not be saved."
+msgstr "Không thể lưu biểu mẫu."
+
+#: includes/class-forms.php:105
+msgid "The form settings could not be stored."
+msgstr "Không thể lưu cài đặt biểu mẫu."
+
+#: includes/class-forms.php:117
+msgid "The form could not be published."
+msgstr "Không thể xuất bản biểu mẫu."
+
+#: includes/class-frontend.php:94 includes/class-submit.php:165
+msgid "Thanks. Check your inbox to confirm your signup."
+msgstr "Cảm ơn bạn. Hãy kiểm tra hộp thư đến để xác nhận đăng ký."
+
+#: includes/class-frontend.php:142 includes/class-submit.php:132
+msgid "The signup could not be completed. Try again in a moment."
+msgstr "Không thể hoàn tất đăng ký. Vui lòng thử lại sau giây lát."
+
+#: includes/class-frontend.php:143 includes/class-submit.php:131
+msgid "Complete the verification and try again."
+msgstr "Hoàn tất xác minh rồi thử lại."
+
+#: includes/class-frontend.php:199
+msgid "Leave this field empty"
+msgstr "Để trống trường này"
+
+#: includes/class-frontend.php:204
+msgid "The verification widget appears here on the published form."
+msgstr "Tiện ích xác minh sẽ xuất hiện ở đây trên biểu mẫu đã xuất bản."
+
+#: includes/class-frontend.php:207
+msgid ""
+"This form uses verification. Turn on JavaScript to complete your signup."
+msgstr "Biểu mẫu này yêu cầu xác minh. Bật JavaScript để hoàn tất đăng ký."
+
+#: includes/class-frontend.php:217
+msgid "Redirects to"
+msgstr "Chuyển hướng đến"
+
+#: includes/class-log-table.php:34
+msgid "Queued"
+msgstr "Đang xếp hàng"
+
+#: includes/class-log-table.php:35
+msgid "Subscribed"
+msgstr "Đã đăng ký"
+
+#: includes/class-log-table.php:36
+msgid "Pending confirmation"
+msgstr "Chờ xác nhận"
+
+#: includes/class-log-table.php:37
+msgid "Already subscribed"
+msgstr "Đã đăng ký từ trước"
+
+#: includes/class-log-table.php:38
+msgid "Confirmed signup"
+msgstr "Đã xác nhận đăng ký"
+
+#: includes/class-log-table.php:39
+msgid "Accepted, not verified"
+msgstr "Đã chấp nhận, chưa xác minh"
+
+#: includes/class-log-table.php:40
+msgid "Erased"
+msgstr "Đã xóa"
+
+#: includes/class-log-table.php:41
+msgid "Failed"
+msgstr "Thất bại"
+
+#: includes/class-log-table.php:48
+msgid "Date (UTC)"
+msgstr "Ngày (UTC)"
+
+#: includes/class-log-table.php:49
+msgid "Form"
+msgstr "Biểu mẫu"
+
+#: includes/class-log-table.php:50
+msgid "Delivery status"
+msgstr "Trạng thái chuyển dữ liệu"
+
+#: includes/class-log-table.php:51 includes/class-privacy.php:90
+msgid "Source"
+msgstr "Nguồn"
+
+#: includes/class-log-table.php:52
+msgid "Consent versions"
+msgstr "Phiên bản nội dung đồng ý"
+
+#: includes/class-log-table.php:53
+msgid "Delivery detail"
+msgstr "Chi tiết chuyển dữ liệu"
+
+#: includes/class-log-table.php:56
+msgid "Stored email"
+msgstr "Email đã lưu"
+
+#: includes/class-privacy.php:29
+msgid ""
+"When you submit a signup form, our selected email service or webhook "
+"receives your email address and any enabled fields. A site confirmation uses"
+" our email delivery service and temporarily stores encrypted contact "
+"details. Its link expires after two days. The local log holds a keyed email "
+"hash, consent version, time and delivery details. The default log retention "
+"is 90 days, with failed attempts kept up to seven days. Scheduled cleanup "
+"enforces retention. Spam prevention uses a daily keyed hash of the network "
+"address for a ten-minute limit. The plugin does not retain the raw IP. The "
+"site can opt in to keeping an encrypted address, saving or sharing the page "
+"path, enabling Cloudflare Turnstile, or exposing an event without e-mail or "
+"name to its tag manager. If enabled, this browser can remember a successful "
+"signup for 30 days to hide related promotions. You can clear it in your "
+"browser’s site data settings. Privacy Tools cover records held by this site."
+" Contact our site to ask about data held by the configured services."
+msgstr ""
+"Khi bạn gửi biểu mẫu đăng ký, dịch vụ email hoặc webhook mà chúng tôi chọn "
+"sẽ nhận địa chỉ email và các trường đã bật. Khi xác nhận qua trang web, "
+"chúng tôi dùng dịch vụ gửi email và tạm lưu thông tin liên hệ đã mã hóa. "
+"Liên kết hết hạn sau hai ngày. Nhật ký cục bộ lưu mã băm có khóa của địa chỉ"
+" email, phiên bản nội dung đồng ý, thời gian và chi tiết chuyển dữ liệu. Mặc"
+" định, nhật ký được giữ 90 ngày và các lần thử thất bại được giữ tối đa bảy "
+"ngày. Tác vụ dọn dẹp theo lịch thực thi các thời hạn này. Để chống thư rác, "
+"hệ thống dùng mã băm của địa chỉ mạng với khóa thay đổi hằng ngày nhằm giới "
+"hạn số lần thử trong mười phút. Plugin không lưu địa chỉ IP gốc. Trang web "
+"có thể chọn lưu địa chỉ đã mã hóa, lưu hoặc chia sẻ đường dẫn trang, bật "
+"Cloudflare Turnstile hoặc gửi sự kiện không kèm email hay tên tới trình quản"
+" lý thẻ. Nếu được bật, trình duyệt này có thể ghi nhớ đăng ký thành công "
+"trong 30 ngày để ẩn các chương trình khuyến mãi liên quan. Bạn có thể xóa "
+"thông tin này trong phần cài đặt dữ liệu trang web của trình duyệt. Công cụ "
+"quyền riêng tư áp dụng cho dữ liệu trang web này lưu giữ. Hãy liên hệ với "
+"chúng tôi nếu bạn có câu hỏi về dữ liệu mà các dịch vụ đã cấu hình lưu giữ."
+
+#: includes/class-privacy.php:74
+msgid "Submitted at (UTC)"
+msgstr "Thời điểm gửi (UTC)"
+
+#: includes/class-privacy.php:82
+msgid "Page"
+msgstr "Trang"
+
+#: includes/class-privacy.php:86
+msgid "Accepted consent statements"
+msgstr "Nội dung đã đồng ý"
+
+#: includes/class-privacy.php:123
+msgid ""
+"Tickloom Signups could not verify removal of local records. Check the data "
+"key and database, then retry."
+msgstr ""
+"Tickloom Signups không xác minh được việc xóa các bản ghi cục bộ. Kiểm tra "
+"khóa dữ liệu và cơ sở dữ liệu rồi thử lại."
+
+#: includes/class-privacy.php:135
+msgid ""
+"Some Tickloom Signups records could not be removed. Check the database, then"
+" retry."
+msgstr ""
+"Không thể xóa một số bản ghi Tickloom Signups. Kiểm tra cơ sở dữ liệu rồi "
+"thử lại."
+
+#: includes/class-secrets.php:75
+msgid ""
+"Configure a secure Signups data key in wp-config.php before storing "
+"credentials or accepting signups."
+msgstr ""
+"Cấu hình khóa dữ liệu Signups an toàn trong wp-config.php trước khi lưu "
+"thông tin xác thực hoặc nhận đăng ký."
+
+#: includes/class-secrets.php:90
+msgid "This host needs the PHP sodium extension to store encrypted data."
+msgstr "Máy chủ này cần tiện ích PHP sodium để lưu dữ liệu mã hóa."
+
+#: includes/class-sendy.php:27
+msgid "Sendy installation URL"
+msgstr "URL cài đặt Sendy"
+
+#: includes/class-sendy.php:29
+msgid "Brand ID for loading lists (optional)"
+msgstr "ID thương hiệu để tải danh sách (tùy chọn)"
+
+#: includes/class-storage.php:38
+msgid "Activate Tickloom Signups separately on each site."
+msgstr "Kích hoạt Tickloom Signups riêng cho từng trang web."
+
+#: includes/class-storage.php:225
+msgid "The consent record could not be saved."
+msgstr "Không thể lưu bản ghi đồng ý."
+
+#: includes/class-storage.php:375
+msgid " (required)"
+msgstr " (bắt buộc)"
+
+#: includes/class-storage.php:375
+msgid " (optional)"
+msgstr " (tùy chọn)"
+
+#: includes/class-submit.php:123
+msgid "Enter a valid email address."
+msgstr "Nhập địa chỉ email hợp lệ."
+
+#: includes/class-submit.php:124
+msgid "Enter your first name."
+msgstr "Nhập tên của bạn."
+
+#: includes/class-submit.php:125
+msgid "Check each required consent to continue."
+msgstr "Đánh dấu tất cả mục bắt buộc đồng ý để tiếp tục."
+
+#: includes/class-submit.php:126
+msgid "Refresh the page and try again. This form may have changed."
+msgstr "Làm mới trang và thử lại. Biểu mẫu có thể đã thay đổi."
+
+#: includes/class-submit.php:127
+msgid "Too many attempts. Try again later."
+msgstr "Quá nhiều lần thử. Vui lòng thử lại sau."
+
+#: includes/class-submit.php:129
+msgid "Your request is still being processed. Try again shortly."
+msgstr "Yêu cầu của bạn vẫn đang được xử lý. Vui lòng thử lại sau giây lát."
+
+#: includes/class-submit.php:130
+msgid "Please wait a moment and try again."
+msgstr "Vui lòng chờ một lát rồi thử lại."
+
+#: includes/class-submit.php:365
+msgid "A Tickloom signup was received"
+msgstr "Đã nhận một đăng ký Tickloom"
+
+#. translators: %d: form ID.
+#: includes/class-submit.php:368
+#, php-format
+msgid ""
+"A signup was received for form #%d. Open Tickloom Signups in WordPress for "
+"delivery details."
+msgstr ""
+"Đã nhận đăng ký từ biểu mẫu số %d. Mở Tickloom Signups trong WordPress để "
+"xem chi tiết chuyển dữ liệu."
+
+#: includes/class-submit.php:378
+msgid "This action requires a form submission."
+msgstr "Hành động này yêu cầu gửi biểu mẫu."
+
+#: includes/class-webhook.php:22
+msgid "Webhook"
+msgstr "Webhook"
+
+#: includes/class-webhook.php:26
+msgid "HTTPS webhook URL"
+msgstr "URL HTTPS của webhook"
+
+#: assets/block.js:11
+msgid "Tickloom Signup Form"
+msgstr "Biểu mẫu đăng ký Tickloom"
+
+#: assets/block.js:18
+msgid "Choose a form"
+msgstr "Chọn biểu mẫu"
+
+#: assets/block.js:21
+msgid "Previously selected form"
+msgstr "Biểu mẫu đã chọn trước đó"
+
+#: assets/block.js:29
+msgid "Select a published form. Preview the page to try the form."
+msgstr "Chọn biểu mẫu đã xuất bản. Xem trước trang để thử biểu mẫu."
+
+#: blocks/signup/block.json
+msgctxt "block title"
+msgid "Tickloom Signup Form"
+msgstr "Biểu mẫu đăng ký Tickloom"
+
+#: blocks/signup/block.json
+msgctxt "block description"
+msgid "Show a published Tickloom Signups form."
+msgstr "Hiển thị biểu mẫu Tickloom Signups đã xuất bản."

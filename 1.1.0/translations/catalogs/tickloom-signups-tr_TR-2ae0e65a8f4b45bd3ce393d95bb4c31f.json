@@ -1,0 +1,30 @@
+{
+  "translation-revision-date": "2026-12-15 15:00+0000",
+  "generator": "Tickloom",
+  "source": "assets/block.js",
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "lang": "tr_TR",
+        "plural-forms": "nplurals=2; plural=(n != 1);",
+        "domain": "messages"
+      },
+      "Signup form": [
+        "Abonelik formu"
+      ],
+      "Tickloom Signup Form": [
+        "Tickloom abonelik formu"
+      ],
+      "Choose a form": [
+        "Form seçin"
+      ],
+      "Previously selected form": [
+        "Önceden seçilen form"
+      ],
+      "Select a published form. Preview the page to try the form.": [
+        "Yayımlanmış bir form seçin. Formu denemek için sayfayı ön izleyin."
+      ]
+    }
+  }
+}

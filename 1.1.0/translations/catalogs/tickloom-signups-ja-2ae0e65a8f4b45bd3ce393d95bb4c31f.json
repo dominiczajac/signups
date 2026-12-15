@@ -1,0 +1,30 @@
+{
+  "translation-revision-date": "2026-12-15 15:00+0000",
+  "generator": "Tickloom",
+  "source": "assets/block.js",
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "lang": "ja",
+        "plural-forms": "nplurals=1; plural=0;",
+        "domain": "messages"
+      },
+      "Signup form": [
+        "購読登録フォーム"
+      ],
+      "Tickloom Signup Form": [
+        "Tickloom 購読登録フォーム"
+      ],
+      "Choose a form": [
+        "フォームを選択"
+      ],
+      "Previously selected form": [
+        "以前選択したフォーム"
+      ],
+      "Select a published form. Preview the page to try the form.": [
+        "公開済みフォームを選択し、ページのプレビューでお試しください。"
+      ]
+    }
+  }
+}

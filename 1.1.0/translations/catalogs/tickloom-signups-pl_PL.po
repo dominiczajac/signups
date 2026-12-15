@@ -1,0 +1,1296 @@
+# Copyright (C) 2026
+# This file is distributed under the GPL-3.0-only.
+msgid ""
+msgstr ""
+"Project-Id-Version: Tickloom Signups 1.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/tickloom-signups\n"
+"POT-Creation-Date: 2026-12-15T14:43:55+00:00\n"
+"PO-Revision-Date: 2026-12-15 15:00+0000\n"
+"Last-Translator: Tickloom translation project\n"
+"Language-Team: pl_PL\n"
+"Language: pl_PL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+"X-Domain: tickloom-signups\n"
+"X-Generator: Tickloom / polib\n"
+
+#. Plugin Name of the plugin
+#: tickloom-signups.php includes/class-admin-view.php:32
+msgid "Tickloom Signups"
+msgstr "Tickloom Signups"
+
+#. Description of the plugin
+#: tickloom-signups.php
+msgid ""
+"Collect newsletter signups with a lightweight WordPress form and send them "
+"to the email service you already use."
+msgstr ""
+"Zbieraj zapisy na newsletter za pomocą lekkiego formularza WordPressa i "
+"przekazuj je do serwisu mailingowego, z którego już korzystasz."
+
+#: includes/class-activecampaign.php:27
+msgid "Account API URL"
+msgstr "Adres URL API konta"
+
+#: includes/class-activecampaign.php:28 includes/class-mailerlite.php:26
+msgid "API token"
+msgstr "Token API"
+
+#: includes/class-admin-suite.php:28
+msgid "Editor sections"
+msgstr "Sekcje edytora"
+
+#: includes/class-admin-suite.php:33
+msgid "Show all sections"
+msgstr "Pokaż wszystkie sekcje"
+
+#: includes/class-admin-suite.php:46
+msgid "Other Tickloom plugins"
+msgstr "Pozostałe wtyczki Tickloom"
+
+#. translators: %s: companion plugin name.
+#: includes/class-admin-suite.php:55
+#, php-format
+msgid "View %s on WordPress.org"
+msgstr "Zobacz %s na WordPress.org"
+
+#. translators: %s: companion plugin name.
+#: includes/class-admin-suite.php:59
+#, php-format
+msgid "Open %s"
+msgstr "Otwórz %s"
+
+#. translators: %s: companion plugin name.
+#: includes/class-admin-suite.php:63
+#, php-format
+msgid "Manage %s in WordPress"
+msgstr "Zarządzaj %s w WordPressie"
+
+#. translators: %s: companion plugin name.
+#: includes/class-admin-suite.php:77
+#, php-format
+msgid "Install %s"
+msgstr "Zainstaluj %s"
+
+#: includes/class-admin-suite.php:86
+msgid "Active"
+msgstr "Aktywna"
+
+#: includes/class-admin-suite.php:86 includes/class-admin-view.php:493
+msgid "Inactive"
+msgstr "Nieaktywna"
+
+#: includes/class-admin-suite.php:111
+msgid "You cannot change this preference."
+msgstr "Nie masz uprawnień do zmiany tego ustawienia."
+
+#: includes/class-admin-suite.php:116
+msgid "Choose a review reminder action."
+msgstr "Wybierz, co zrobić z przypomnieniem o recenzji."
+
+#: includes/class-admin-suite.php:126
+msgid "The review preference could not be saved. Please try again."
+msgstr ""
+"Nie udało się zapisać ustawienia dotyczącego recenzji. Spróbuj ponownie."
+
+#: includes/class-admin-suite.php:159
+msgid "Have you used Tickloom Signups on your site?"
+msgstr "Korzystasz z Tickloom Signups na swojej stronie?"
+
+#: includes/class-admin-suite.php:160
+msgid ""
+"Share an honest review on WordPress.org. Tell others what you used it for "
+"and what could be better."
+msgstr ""
+"Podziel się szczerą opinią na WordPress.org. Opisz, do czego przydała Ci się"
+" wtyczka i co warto poprawić."
+
+#: includes/class-admin-suite.php:163 includes/class-admin-suite.php:185
+msgid "Write a review"
+msgstr "Napisz recenzję"
+
+#: includes/class-admin-suite.php:164 includes/class-admin-suite.php:186
+msgid "Already reviewed"
+msgstr "Recenzja już wystawiona"
+
+#: includes/class-admin-suite.php:166
+msgid "Remind me later"
+msgstr "Przypomnij mi później"
+
+#: includes/class-admin-suite.php:168
+msgid "Don't ask again"
+msgstr "Nie pytaj ponownie"
+
+#: includes/class-admin-suite.php:179
+msgid "Plugin reviews"
+msgstr "Recenzje wtyczki"
+
+#: includes/class-admin-suite.php:181
+msgid "Review preference saved."
+msgstr "Zapisano ustawienie dotyczące recenzji."
+
+#: includes/class-admin-view.php:20
+msgid "Forms"
+msgstr "Formularze"
+
+#: includes/class-admin-view.php:21
+msgid "Connections"
+msgstr "Połączenia"
+
+#: includes/class-admin-view.php:22
+msgid "Log"
+msgstr "Dziennik"
+
+#: includes/class-admin-view.php:23
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: includes/class-admin-view.php:24 includes/class-admin-view.php:497
+msgid "Troubleshooting"
+msgstr "Rozwiązywanie problemów"
+
+#: includes/class-admin-view.php:58
+msgid "Signups sidebar"
+msgstr "Panel boczny Signups"
+
+#: includes/class-admin-view.php:128 includes/class-forms.php:26
+msgid "Signup forms"
+msgstr "Formularze zapisu"
+
+#: includes/class-admin-view.php:129
+msgid "Add form"
+msgstr "Dodaj formularz"
+
+#: includes/class-admin-view.php:133
+msgid "Create a form to start collecting signups."
+msgstr "Utwórz formularz, aby zacząć zbierać zapisy."
+
+#: includes/class-admin-view.php:138
+msgid "Published"
+msgstr "Opublikowany"
+
+#: includes/class-admin-view.php:138
+msgid "Draft"
+msgstr "Szkic"
+
+#: includes/class-admin-view.php:141
+msgid "Move to trash"
+msgstr "Przenieś do kosza"
+
+#: includes/class-admin-view.php:149
+msgid "Previous page"
+msgstr "Poprzednia strona"
+
+#: includes/class-admin-view.php:153
+msgid "Next page"
+msgstr "Następna strona"
+
+#: includes/class-admin-view.php:162 includes/class-forms.php:85
+#: includes/class-submit.php:128
+msgid "This signup form is unavailable."
+msgstr "Ten formularz zapisu jest niedostępny."
+
+#: includes/class-admin-view.php:169
+msgid "Choose a connection"
+msgstr "Wybierz połączenie"
+
+#: includes/class-admin-view.php:174
+msgid "Back to forms"
+msgstr "Wróć do formularzy"
+
+#: includes/class-admin-view.php:180 includes/class-admin-view.php:191
+msgid "Form fields"
+msgstr "Pola formularza"
+
+#: includes/class-admin-view.php:181 includes/class-admin-view.php:274
+msgid "Appearance"
+msgstr "Wygląd"
+
+#: includes/class-admin-view.php:182 includes/class-admin-view.php:212
+msgid "Consents"
+msgstr "Zgody"
+
+#: includes/class-admin-view.php:183 includes/class-admin-view.php:233
+msgid "Delivery"
+msgstr "Przekazywanie zapisów"
+
+#: includes/class-admin-view.php:184 includes/class-admin-view.php:253
+msgid "After submission"
+msgstr "Po wysłaniu"
+
+#: includes/class-admin-view.php:185 includes/class-admin-view.php:292
+msgid "Spam protection"
+msgstr "Ochrona przed spamem"
+
+#: includes/class-admin-view.php:193
+msgid "Form name"
+msgstr "Nazwa formularza"
+
+#: includes/class-admin-view.php:194
+msgid "Email label"
+msgstr "Etykieta pola e-mail"
+
+#: includes/class-admin-view.php:195
+msgid "Email placeholder"
+msgstr "Tekst zastępczy w polu e-mail"
+
+#: includes/class-admin-view.php:196
+msgid "Ask for a first name"
+msgstr "Pytaj o imię"
+
+#: includes/class-admin-view.php:197
+msgid "Require first name"
+msgstr "Wymagaj podania imienia"
+
+#: includes/class-admin-view.php:198
+msgid "First name label"
+msgstr "Etykieta pola imienia"
+
+#: includes/class-admin-view.php:199
+msgid "Button label"
+msgstr "Etykieta przycisku"
+
+#: includes/class-admin-view.php:202
+msgid "Layout"
+msgstr "Układ"
+
+#: includes/class-admin-view.php:204
+msgid "Stacked"
+msgstr "Pionowo"
+
+#: includes/class-admin-view.php:205
+msgid "Inline"
+msgstr "W jednym wierszu"
+
+#: includes/class-admin-view.php:213
+msgid ""
+"Published forms need at least one required consent. A changed statement "
+"creates a new consent version."
+msgstr ""
+"Opublikowany formularz musi zawierać co najmniej jedną wymaganą zgodę. "
+"Zmiana treści zgody tworzy jej nową wersję."
+
+#. translators: %d is the consent position.
+#: includes/class-admin-view.php:224
+#, php-format
+msgid "Consent %d"
+msgstr "Zgoda %d"
+
+#. translators: %d is the consent position.
+#: includes/class-admin-view.php:225
+msgid "Consent key"
+msgstr "Klucz zgody"
+
+#: includes/class-admin-view.php:226
+msgid "Consent statement"
+msgstr "Treść zgody"
+
+#: includes/class-admin-view.php:228
+msgid "Required consent"
+msgstr "Zgoda wymagana"
+
+#: includes/class-admin-view.php:234
+msgid "Connection"
+msgstr "Połączenie"
+
+#: includes/class-admin-view.php:235
+msgid "Audience, group or list ID"
+msgstr "Identyfikator grupy odbiorców, grupy lub listy"
+
+#: includes/class-admin-view.php:245
+msgid ""
+"Test the connection to load destination names. You can also paste an ID. "
+"Webhooks do not need a list."
+msgstr ""
+"Przetestuj połączenie, aby wczytać nazwy miejsc docelowych. Możesz też "
+"wkleić identyfikator. Webhooki nie wymagają listy."
+
+#: includes/class-admin-view.php:246
+msgid "Mailchimp tags, separated by commas"
+msgstr "Tagi Mailchimp oddzielone przecinkami"
+
+#: includes/class-admin-view.php:247
+msgid "Request double opt-in (Mailchimp or Brevo)"
+msgstr "Poproś o podwójne potwierdzenie zapisu (Mailchimp lub Brevo)"
+
+#: includes/class-admin-view.php:248
+msgid ""
+"MailerLite uses its account setting for API and integrations. For Brevo, add"
+" the template ID and confirmation URL to the connection."
+msgstr ""
+"MailerLite korzysta z ustawienia konta dla API i integracji. W przypadku "
+"Brevo dodaj do połączenia identyfikator szablonu i adres URL potwierdzenia."
+
+#: includes/class-admin-view.php:249
+msgid "Confirm by email before delivery"
+msgstr "Potwierdź adres e-mail przed przekazaniem zapisu"
+
+#: includes/class-admin-view.php:250
+msgid ""
+"WordPress emails a confirmation link and waits for the recipient before "
+"contacting the list. Required for GetResponse, ActiveCampaign and Sendy, "
+"optional for Mailchimp and MailerLite. The configured success action becomes"
+" available after a new list membership is confirmed."
+msgstr ""
+"WordPress wysyła e-mail z odnośnikiem i czeka na potwierdzenie odbiorcy, "
+"zanim połączy się z listą. To ustawienie jest wymagane dla GetResponse, "
+"ActiveCampaign i Sendy, a opcjonalne dla Mailchimp i MailerLite. Wybrana "
+"akcja po zapisie będzie dostępna po potwierdzeniu nowego wpisu na liście."
+
+#: includes/class-admin-view.php:257
+msgid "Success action"
+msgstr "Akcja po udanym zapisie"
+
+#: includes/class-admin-view.php:259
+msgid "Show a message"
+msgstr "Pokaż wiadomość"
+
+#: includes/class-admin-view.php:260
+msgid "Redirect to a page"
+msgstr "Przekieruj na stronę"
+
+#: includes/class-admin-view.php:261
+msgid "Show a media download link"
+msgstr "Pokaż odnośnik do pobrania pliku"
+
+#: includes/class-admin-view.php:262
+msgid "Show a coupon code"
+msgstr "Pokaż kod kuponu"
+
+#: includes/class-admin-view.php:266
+msgid "Success message"
+msgstr "Wiadomość po udanym zapisie"
+
+#: includes/class-admin-view.php:267
+msgid "Same-site redirect URL"
+msgstr "Adres URL przekierowania w tej samej witrynie"
+
+#: includes/class-admin-view.php:268
+msgid "Media Library attachment ID"
+msgstr "Identyfikator załącznika z biblioteki mediów"
+
+#: includes/class-admin-view.php:269
+msgid "Public coupon code"
+msgstr "Publiczny kod kuponu"
+
+#: includes/class-admin-view.php:270
+msgid "Close a linked popup or bar after signup"
+msgstr "Zamknij powiązany popup lub pasek po zapisie"
+
+#: includes/class-admin-view.php:277
+msgid "Button color"
+msgstr "Kolor przycisku"
+
+#: includes/class-admin-view.php:278
+msgid "Text color"
+msgstr "Kolor tekstu"
+
+#: includes/class-admin-view.php:279
+msgid "Background color"
+msgstr "Kolor tła"
+
+#: includes/class-admin-view.php:288
+msgid "Corner radius in pixels"
+msgstr "Promień zaokrąglenia narożników w pikselach"
+
+#: includes/class-admin-view.php:294
+msgid "Enable the honeypot"
+msgstr "Włącz pułapkę na boty (honeypot)"
+
+#: includes/class-admin-view.php:295
+msgid "Minimum seconds before submitting"
+msgstr "Minimalny czas przed wysłaniem w sekundach"
+
+#: includes/class-admin-view.php:296
+msgid "Require Cloudflare Turnstile"
+msgstr "Wymagaj Cloudflare Turnstile"
+
+#: includes/class-admin-view.php:299
+msgid "Save form"
+msgstr "Zapisz formularz"
+
+#: includes/class-admin-view.php:299
+msgid "Publish form"
+msgstr "Opublikuj formularz"
+
+#: includes/class-admin-view.php:300
+msgid "Save as draft"
+msgstr "Zapisz jako szkic"
+
+#: includes/class-admin-view.php:316
+msgid "Form state"
+msgstr "Stan formularza"
+
+#: includes/class-admin-view.php:318
+msgid "Ready to fill"
+msgstr "Gotowy do wypełnienia"
+
+#: includes/class-admin-view.php:319
+msgid "Validation error"
+msgstr "Błąd walidacji"
+
+#: includes/class-admin-view.php:320
+msgid "Awaiting confirmation"
+msgstr "Oczekiwanie na potwierdzenie"
+
+#: includes/class-admin-view.php:321
+msgid "Successful signup"
+msgstr "Udany zapis"
+
+#: includes/class-admin-view.php:329
+msgid "Shortcode"
+msgstr "Krótki kod"
+
+#: includes/class-admin-view.php:332
+msgid "Copy shortcode"
+msgstr "Kopiuj krótki kod"
+
+#: includes/class-admin-view.php:333
+msgid "Shortcode copied."
+msgstr "Skopiowano krótki kod."
+
+#: includes/class-admin-view.php:348
+msgid "Email service connections"
+msgstr "Połączenia z serwisami mailingowymi"
+
+#: includes/class-admin-view.php:350
+msgid "Copy this webhook signing secret now. You can rotate it later."
+msgstr ""
+"Skopiuj teraz sekret do podpisywania webhooka. Później możesz wygenerować "
+"nowy."
+
+#: includes/class-admin-view.php:364
+msgid "Test connection"
+msgstr "Przetestuj połączenie"
+
+#: includes/class-admin-view.php:368
+msgid "Rotate webhook secret"
+msgstr "Wygeneruj nowy sekret webhooka"
+
+#: includes/class-admin-view.php:369
+msgid "Remove"
+msgstr "Usuń"
+
+#: includes/class-admin-view.php:376
+msgid "Edit connection"
+msgstr "Edytuj połączenie"
+
+#: includes/class-admin-view.php:376
+msgid "Add a connection"
+msgstr "Dodaj połączenie"
+
+#: includes/class-admin-view.php:379
+msgid "Connection name"
+msgstr "Nazwa połączenia"
+
+#: includes/class-admin-view.php:383
+msgid "Email service"
+msgstr "Serwis mailingowy"
+
+#: includes/class-admin-view.php:402
+msgid "Leave a credential blank to keep its stored value."
+msgstr ""
+"Pozostaw pole danych dostępowych puste, aby zachować zapisaną wartość."
+
+#: includes/class-admin-view.php:403
+msgid "Save connection"
+msgstr "Zapisz połączenie"
+
+#: includes/class-admin-view.php:414
+msgid "Site settings"
+msgstr "Ustawienia witryny"
+
+#: includes/class-admin-view.php:417
+msgid "Keep an encrypted local copy of email addresses"
+msgstr "Przechowuj lokalnie zaszyfrowaną kopię adresów e-mail"
+
+#: includes/class-admin-view.php:418
+msgid "Keep the signup page path in the local log"
+msgstr "Zapisuj ścieżkę strony zapisu w lokalnym dzienniku"
+
+#: includes/class-admin-view.php:419
+msgid "Include the signup page path in webhook deliveries"
+msgstr "Przekazuj ścieżkę strony zapisu w danych webhooka"
+
+#: includes/class-admin-view.php:420
+msgid ""
+"Remember successful signups in this browser for 30 days so compatible "
+"promotions can stay hidden"
+msgstr ""
+"Zapamiętuj udane zapisy w tej przeglądarce przez 30 dni, aby powiązane "
+"promocje mogły pozostać ukryte"
+
+#: includes/class-admin-view.php:421
+msgid "Keep submission logs for this many days"
+msgstr "Liczba dni przechowywania dziennika zgłoszeń"
+
+#: includes/class-admin-view.php:422
+msgid "Attempts per form and address within 10 minutes"
+msgstr "Liczba prób na formularz i adres w ciągu 10 minut"
+
+#: includes/class-admin-view.php:423
+msgid "Attempts across forms per address within 10 minutes"
+msgstr "Liczba prób na adres we wszystkich formularzach w ciągu 10 minut"
+
+#: includes/class-admin-view.php:424
+msgid "Turnstile site key"
+msgstr "Klucz witryny Turnstile"
+
+#: includes/class-admin-view.php:425
+msgid "Turnstile secret"
+msgstr "Tajny klucz Turnstile"
+
+#: includes/class-admin-view.php:426
+msgid "Remove stored Turnstile secret"
+msgstr "Usuń zapisany tajny klucz Turnstile"
+
+#: includes/class-admin-view.php:427
+msgid "Push signup events without names or email addresses to dataLayer"
+msgstr "Przekazuj do dataLayer zdarzenia zapisu bez imion i adresów e-mail"
+
+#: includes/class-admin-view.php:428
+msgid "Notify this email address of accepted signups (optional)"
+msgstr ""
+"Wysyłaj powiadomienia o przyjętych zapisach na ten adres e-mail "
+"(opcjonalnie)"
+
+#: includes/class-admin-view.php:429
+msgid "Delete forms, connections, settings and logs when uninstalling"
+msgstr ""
+"Przy odinstalowaniu usuń formularze, połączenia, ustawienia i dzienniki"
+
+#: includes/class-admin-view.php:431
+msgid ""
+"Turning off local address or page path storage clears that field from past "
+"submissions. Failed attempts are kept for at most seven days with working "
+"scheduled cleanup. Clear page and CDN caches after changing browser memory "
+"settings."
+msgstr ""
+"Wyłączenie lokalnego zapisu adresu lub ścieżki strony usuwa tę informację "
+"również z wcześniejszych zgłoszeń. Jeśli zaplanowane czyszczenie działa, "
+"nieudane próby są przechowywane najwyżej siedem dni. Po zmianie ustawień "
+"zapamiętywania w przeglądarce wyczyść pamięć podręczną stron i CDN."
+
+#: includes/class-admin-view.php:432
+msgid "Save settings"
+msgstr "Zapisz ustawienia"
+
+#: includes/class-admin-view.php:455
+msgid "Submission log"
+msgstr "Dziennik zgłoszeń"
+
+#: includes/class-admin-view.php:458 includes/class-privacy.php:70
+msgid "Form ID"
+msgstr "Identyfikator formularza"
+
+#: includes/class-admin-view.php:459 includes/class-privacy.php:78
+msgid "Status"
+msgstr "Status"
+
+#: includes/class-admin-view.php:459
+msgid "All statuses"
+msgstr "Wszystkie statusy"
+
+#: includes/class-admin-view.php:460
+msgid "From date (UTC)"
+msgstr "Data od (UTC)"
+
+#: includes/class-admin-view.php:461
+msgid "To date (UTC)"
+msgstr "Data do (UTC)"
+
+#: includes/class-admin-view.php:462
+msgid "Filter log"
+msgstr "Filtruj dziennik"
+
+#: includes/class-admin-view.php:469
+msgid "Export CSV"
+msgstr "Eksportuj CSV"
+
+#: includes/class-admin-view.php:487
+msgid "Sodium encryption"
+msgstr "Szyfrowanie Sodium"
+
+#: includes/class-admin-view.php:487
+msgid "Available"
+msgstr "Dostępne"
+
+#: includes/class-admin-view.php:487
+msgid "Unavailable"
+msgstr "Niedostępne"
+
+#: includes/class-admin-view.php:488
+msgid "Data protection key"
+msgstr "Klucz ochrony danych"
+
+#: includes/class-admin-view.php:488
+msgid "Ready"
+msgstr "Gotowy"
+
+#: includes/class-admin-view.php:488
+msgid "Configuration required"
+msgstr "Wymagana konfiguracja"
+
+#: includes/class-admin-view.php:489
+msgid "Next retention task"
+msgstr "Następne czyszczenie danych"
+
+#: includes/class-admin-view.php:489
+msgid "Not scheduled"
+msgstr "Brak zaplanowanego zadania"
+
+#: includes/class-admin-view.php:498
+msgid ""
+"Keep normal page caching enabled. Exclude the Tickloom Signups REST path and"
+" its rest_route equivalent from page and CDN cache rules. Clear pages with "
+"an embedded form after editing that form or its consent copy."
+msgstr ""
+"Pozostaw włączoną pamięć podręczną stron. Wyklucz ścieżkę REST Tickloom "
+"Signups i jej odpowiednik z parametrem rest_route z reguł pamięci podręcznej"
+" stron i CDN. Po zmianie formularza lub treści zgód wyczyść pamięć podręczną"
+" stron zawierających ten formularz."
+
+#: includes/class-admin-view.php:500
+msgid ""
+"For hosting errors, verify that PHP sodium is installed and that outbound "
+"HTTPS to the selected service is permitted. Check the scheduled retention "
+"event in WP-Cron."
+msgstr ""
+"W razie błędów hostingu sprawdź, czy rozszerzenie sodium dla PHP jest "
+"zainstalowane i czy serwer zezwala na wychodzące połączenia HTTPS z wybranym"
+" serwisem. Sprawdź zaplanowane czyszczenie danych w WP-Cron."
+
+#: includes/class-admin-view.php:502
+msgid ""
+"Ask your host to configure strong WordPress authentication keys or set "
+"TICKLOOM_SIGNUPS_DATA_KEY to a randomly generated 32-byte secret encoded as "
+"64 hex characters in wp-config.php. Keep the existing authentication keys in"
+" place when migrating stored data."
+msgstr ""
+"Poproś dostawcę hostingu o skonfigurowanie silnych kluczy uwierzytelniania "
+"WordPressa lub ustaw w wp-config.php stałą TICKLOOM_SIGNUPS_DATA_KEY na "
+"losowy 32-bajtowy sekret zapisany jako 64 znaki szesnastkowe. Podczas "
+"migracji zapisanych danych zachowaj dotychczasowe klucze uwierzytelniania."
+
+#: includes/class-admin-view.php:506
+msgid "The token route could not be reached."
+msgstr "Nie udało się połączyć z punktem końcowym tokenu."
+
+#: includes/class-admin-view.php:506
+msgid "Check cache headers"
+msgstr "Sprawdź nagłówki pamięci podręcznej"
+
+#: includes/class-admin-view.php:509
+msgid "Publish a form to check its public token route."
+msgstr ""
+"Opublikuj formularz, aby sprawdzić jego publiczny punkt końcowy tokenu."
+
+#: includes/class-admin-view.php:511
+msgid "Copy-safe diagnostic report"
+msgstr "Raport diagnostyczny bez danych poufnych"
+
+#: includes/class-admin-view.php:514
+msgid "Copy report"
+msgstr "Kopiuj raport"
+
+#: includes/class-admin-view.php:515
+msgid "Report copied."
+msgstr "Skopiowano raport."
+
+#: includes/class-admin.php:78
+msgid "You cannot preview this signup form."
+msgstr "Nie masz uprawnień do podglądu tego formularza zapisu."
+
+#: includes/class-admin.php:86
+msgid "Check the signup form fields."
+msgstr "Sprawdź pola formularza zapisu."
+
+#: includes/class-admin.php:95
+msgid "Signup form design preview"
+msgstr "Podgląd wyglądu formularza zapisu"
+
+#: includes/class-admin.php:99 assets/block.js:25
+msgid "Signup form"
+msgstr "Formularz zapisu"
+
+#: includes/class-admin.php:113
+msgid "You cannot change these settings."
+msgstr "Nie masz uprawnień do zmiany tych ustawień."
+
+#: includes/class-admin.php:123
+msgid "Settings saved."
+msgstr "Zapisano ustawienia."
+
+#: includes/class-admin.php:157
+msgid "Connection verified and destination list refreshed."
+msgstr "Zweryfikowano połączenie i odświeżono listę miejsc docelowych."
+
+#: includes/class-admin.php:157
+msgid ""
+"The connection could not be verified. Check the credentials and provider "
+"settings."
+msgstr ""
+"Nie udało się zweryfikować połączenia. Sprawdź dane dostępowe i ustawienia "
+"dostawcy."
+
+#: includes/class-admin.php:171
+msgid "This action is unavailable."
+msgstr "Ta akcja jest niedostępna."
+
+#: includes/class-admin.php:178
+msgid "The action could not be completed."
+msgstr "Nie udało się wykonać tej akcji."
+
+#: includes/class-admin.php:192
+msgid ""
+"Local email storage needs PHP sodium and a secure data key. See "
+"Troubleshooting."
+msgstr ""
+"Lokalne przechowywanie adresów e-mail wymaga rozszerzenia sodium dla PHP i "
+"bezpiecznego klucza danych. Zobacz sekcję Rozwiązywanie problemów."
+
+#: includes/class-admin.php:269
+msgid "You cannot access these settings."
+msgstr "Nie masz dostępu do tych ustawień."
+
+#: includes/class-brevo.php:27 includes/class-getresponse.php:26
+#: includes/class-mailchimp.php:25 includes/class-sendy.php:28
+msgid "API key"
+msgstr "Klucz API"
+
+#: includes/class-brevo.php:28
+msgid "Double opt-in template ID"
+msgstr "Identyfikator szablonu podwójnego potwierdzenia zapisu"
+
+#: includes/class-brevo.php:29
+msgid "Double opt-in confirmation URL"
+msgstr "Adres URL podwójnego potwierdzenia zapisu"
+
+#: includes/class-confirmation.php:59 includes/class-confirmation.php:315
+msgid "Confirm your signup"
+msgstr "Potwierdź zapis"
+
+#. translators: %s: link to finish confirming a signup.
+#: includes/class-confirmation.php:62
+#, php-format
+msgid ""
+"Open this link to confirm your signup. It expires in two days.\n"
+"\n"
+"%s\n"
+"\n"
+"If you did not request this, you can ignore this email."
+msgstr ""
+"Otwórz ten odnośnik, aby potwierdzić zapis. Odnośnik wygaśnie za dwa dni.\n"
+"\n"
+"%s\n"
+"\n"
+"Jeśli to nie Ty, możesz zignorować tę wiadomość."
+
+#: includes/class-confirmation.php:284
+msgid "This signup link is unavailable or has expired."
+msgstr "Ten odnośnik do zapisu jest niedostępny lub wygasł."
+
+#: includes/class-confirmation.php:289
+msgid "Continue to confirm your signup or view the result."
+msgstr "Przejdź dalej, aby potwierdzić zapis lub sprawdzić wynik."
+
+#: includes/class-confirmation.php:301
+msgid "Your email has been verified."
+msgstr "Twój adres e-mail został zweryfikowany."
+
+#: includes/class-confirmation.php:307
+msgid ""
+"Your email is verified. Return to this link to check your signup after the "
+"email service completes it."
+msgstr ""
+"Twój adres e-mail został zweryfikowany. Wróć do tego odnośnika, aby "
+"sprawdzić wynik, gdy serwis mailingowy zakończy obsługę zapisu."
+
+#: includes/class-confirmation.php:310
+msgid ""
+"Your email is verified. The site could not verify the signup with its email "
+"service."
+msgstr ""
+"Twój adres e-mail został zweryfikowany. Witryna nie mogła potwierdzić zapisu"
+" w serwisie mailingowym."
+
+#: includes/class-confirmation.php:312
+msgid ""
+"This signup form has changed. Open the original page and submit the current "
+"form."
+msgstr ""
+"Formularz zapisu uległ zmianie. Otwórz pierwotną stronę i wyślij aktualny "
+"formularz."
+
+#: includes/class-confirmation.php:339 includes/class-confirmation.php:346
+msgid "Continue"
+msgstr "Kontynuuj"
+
+#: includes/class-confirmation.php:344 includes/class-frontend.php:141
+#: includes/class-frontend.php:213
+msgid "Download your file"
+msgstr "Pobierz plik"
+
+#: includes/class-connections.php:79
+msgid "Choose an available delivery connection before publishing."
+msgstr ""
+"Przed publikacją wybierz dostępne połączenie do przekazywania zapisów."
+
+#: includes/class-connections.php:84
+msgid "Choose or enter the destination list, audience or group ID."
+msgstr ""
+"Wybierz lub wpisz identyfikator docelowej listy, grupy odbiorców lub grupy."
+
+#: includes/class-connections.php:88
+msgid ""
+"Confirmation before delivery needs a supported connection and PHP sodium."
+msgstr ""
+"Potwierdzenie przed przekazaniem zapisu wymaga obsługiwanego połączenia i "
+"rozszerzenia sodium dla PHP."
+
+#: includes/class-connections.php:91
+msgid "Enable confirmation before delivery for this connection."
+msgstr "Włącz potwierdzenie przed przekazaniem zapisu dla tego połączenia."
+
+#: includes/class-connections.php:96
+msgid "Enter a numeric ActiveCampaign list ID."
+msgstr "Podaj liczbowy identyfikator listy ActiveCampaign."
+
+#: includes/class-connections.php:101
+msgid ""
+"Brevo needs a numeric list ID. Double opt-in also needs a template and "
+"confirmation URL."
+msgstr ""
+"Brevo wymaga liczbowego identyfikatora listy. Podwójne potwierdzenie zapisu "
+"wymaga też szablonu i adresu URL potwierdzenia."
+
+#: includes/class-connections.php:104
+msgid "Add at least one required consent statement before publishing."
+msgstr "Przed publikacją dodaj co najmniej jedną wymaganą zgodę."
+
+#: includes/class-connections.php:110
+msgid "Complete the selected success action before publishing."
+msgstr "Przed publikacją skonfiguruj wybraną akcję po udanym zapisie."
+
+#: includes/class-connections.php:114
+msgid "Add the Turnstile site key and secret in Settings first."
+msgstr "Najpierw dodaj klucz witryny i tajny klucz Turnstile w ustawieniach."
+
+#: includes/class-connections.php:124
+msgid "Choose a supported connection."
+msgstr "Wybierz obsługiwane połączenie."
+
+#: includes/class-connections.php:127
+msgid "Delete an unused connection before adding another."
+msgstr "Usuń nieużywane połączenie, zanim dodasz kolejne."
+
+#: includes/class-connections.php:141
+msgid "Enter a public HTTPS webhook URL."
+msgstr "Wpisz publiczny adres URL webhooka z protokołem HTTPS."
+
+#: includes/class-connections.php:150
+msgid "Enter a valid API credential."
+msgstr "Podaj prawidłowe dane dostępowe do API."
+
+#: includes/class-connections.php:157
+msgid "Enter the HTTPS API URL for this account or installation."
+msgstr "Wpisz adres URL API z protokołem HTTPS dla tego konta lub instalacji."
+
+#: includes/class-connections.php:162
+msgid "Enter a numeric Sendy brand ID."
+msgstr "Podaj liczbowy identyfikator marki w Sendy."
+
+#: includes/class-connections.php:168
+msgid "Enter an HTTPS confirmation URL."
+msgstr "Wpisz adres URL potwierdzenia z protokołem HTTPS."
+
+#: includes/class-design-preview.php:28
+msgid "Unsaved design preview"
+msgstr "Podgląd niezapisanych zmian wyglądu"
+
+#: includes/class-design-preview.php:29
+msgid "Updating preview…"
+msgstr "Aktualizowanie podglądu…"
+
+#: includes/class-design-preview.php:30
+msgid "Preview updated. Changes are unsaved."
+msgstr "Zaktualizowano podgląd. Zmiany nie zostały zapisane."
+
+#: includes/class-design-preview.php:31
+msgid "Preview could not be updated. Check the editor fields and try again."
+msgstr ""
+"Nie udało się zaktualizować podglądu. Sprawdź pola edytora i spróbuj "
+"ponownie."
+
+#: includes/class-design-preview.php:33
+msgid "Live preview"
+msgstr "Podgląd na żywo"
+
+#: includes/class-design-preview.php:35
+msgid "Viewport"
+msgstr "Obszar widoku"
+
+#: includes/class-design-preview.php:37
+msgid "Mobile · 390 px"
+msgstr "Telefon · 390 px"
+
+#: includes/class-design-preview.php:38
+msgid "Tablet · 768 px"
+msgstr "Tablet · 768 px"
+
+#: includes/class-design-preview.php:39
+msgid "Desktop · 1280 px"
+msgstr "Komputer · 1280 px"
+
+#: includes/class-design-preview.php:51
+msgid "Expand preview"
+msgstr "Powiększ podgląd"
+
+#: includes/class-design-preview.php:52
+msgid "Close preview"
+msgstr "Zamknij podgląd"
+
+#: includes/class-design-preview.php:53
+msgid "Refresh"
+msgstr "Odśwież"
+
+#: includes/class-design-preview.php:57
+msgid "Enable JavaScript to see the live preview."
+msgstr "Włącz JavaScript, aby zobaczyć podgląd na żywo."
+
+#: includes/class-form-config.php:23 includes/class-privacy.php:98
+msgid "Email"
+msgstr "Adres e-mail"
+
+#: includes/class-form-config.php:29 includes/class-privacy.php:99
+msgid "First name"
+msgstr "Imię"
+
+#: includes/class-form-config.php:32
+msgid "Subscribe"
+msgstr "Zapisz się"
+
+#: includes/class-form-config.php:38
+msgid "I agree to receive the newsletter."
+msgstr "Wyrażam zgodę na otrzymywanie newslettera."
+
+#: includes/class-form-config.php:53
+msgid "Thanks for signing up. Check your inbox for the next step."
+msgstr ""
+"Dziękujemy za zapis. Sprawdź skrzynkę odbiorczą, aby poznać kolejny krok."
+
+#: includes/class-form-config.php:144
+msgid ""
+"Use a distinct consent key and a statement of up to 4,000 bytes for each "
+"consent."
+msgstr ""
+"Dla każdej zgody podaj unikalny klucz i treść o długości do 4000 bajtów."
+
+#: includes/class-form-config.php:148
+msgid "Enter a consent statement."
+msgstr "Wpisz treść zgody."
+
+#: includes/class-form-config.php:160
+msgid "Choose a saved connection."
+msgstr "Wybierz zapisane połączenie."
+
+#: includes/class-form-config.php:165
+msgid "Enter a valid audience, group or list ID."
+msgstr "Wpisz prawidłowy identyfikator grupy odbiorców, grupy lub listy."
+
+#: includes/class-forms.php:89
+msgid "The form settings exceed the size limit."
+msgstr "Ustawienia formularza przekraczają limit rozmiaru."
+
+#: includes/class-forms.php:96
+msgid "Untitled form"
+msgstr "Formularz bez nazwy"
+
+#: includes/class-forms.php:102
+msgid "The form could not be saved."
+msgstr "Nie udało się zapisać formularza."
+
+#: includes/class-forms.php:105
+msgid "The form settings could not be stored."
+msgstr "Nie udało się zapisać ustawień formularza."
+
+#: includes/class-forms.php:117
+msgid "The form could not be published."
+msgstr "Nie udało się opublikować formularza."
+
+#: includes/class-frontend.php:94 includes/class-submit.php:165
+msgid "Thanks. Check your inbox to confirm your signup."
+msgstr "Dziękujemy. Sprawdź skrzynkę odbiorczą, aby potwierdzić zapis."
+
+#: includes/class-frontend.php:142 includes/class-submit.php:132
+msgid "The signup could not be completed. Try again in a moment."
+msgstr "Nie udało się dokończyć zapisu. Spróbuj ponownie za chwilę."
+
+#: includes/class-frontend.php:143 includes/class-submit.php:131
+msgid "Complete the verification and try again."
+msgstr "Dokończ weryfikację i spróbuj ponownie."
+
+#: includes/class-frontend.php:199
+msgid "Leave this field empty"
+msgstr "Pozostaw to pole puste"
+
+#: includes/class-frontend.php:204
+msgid "The verification widget appears here on the published form."
+msgstr "W opublikowanym formularzu pojawi się tutaj widżet weryfikacji."
+
+#: includes/class-frontend.php:207
+msgid ""
+"This form uses verification. Turn on JavaScript to complete your signup."
+msgstr ""
+"Ten formularz wymaga weryfikacji. Włącz JavaScript, aby dokończyć zapis."
+
+#: includes/class-frontend.php:217
+msgid "Redirects to"
+msgstr "Przekierowanie do"
+
+#: includes/class-log-table.php:34
+msgid "Queued"
+msgstr "W kolejce"
+
+#: includes/class-log-table.php:35
+msgid "Subscribed"
+msgstr "Zapisano"
+
+#: includes/class-log-table.php:36
+msgid "Pending confirmation"
+msgstr "Oczekuje na potwierdzenie"
+
+#: includes/class-log-table.php:37
+msgid "Already subscribed"
+msgstr "Już na liście"
+
+#: includes/class-log-table.php:38
+msgid "Confirmed signup"
+msgstr "Zapis potwierdzony"
+
+#: includes/class-log-table.php:39
+msgid "Accepted, not verified"
+msgstr "Przyjęto bez weryfikacji"
+
+#: includes/class-log-table.php:40
+msgid "Erased"
+msgstr "Usunięto"
+
+#: includes/class-log-table.php:41
+msgid "Failed"
+msgstr "Niepowodzenie"
+
+#: includes/class-log-table.php:48
+msgid "Date (UTC)"
+msgstr "Data (UTC)"
+
+#: includes/class-log-table.php:49
+msgid "Form"
+msgstr "Formularz"
+
+#: includes/class-log-table.php:50
+msgid "Delivery status"
+msgstr "Status przekazania"
+
+#: includes/class-log-table.php:51 includes/class-privacy.php:90
+msgid "Source"
+msgstr "Źródło"
+
+#: includes/class-log-table.php:52
+msgid "Consent versions"
+msgstr "Wersje zgód"
+
+#: includes/class-log-table.php:53
+msgid "Delivery detail"
+msgstr "Szczegóły przekazania"
+
+#: includes/class-log-table.php:56
+msgid "Stored email"
+msgstr "Zapisany adres e-mail"
+
+#: includes/class-privacy.php:29
+msgid ""
+"When you submit a signup form, our selected email service or webhook "
+"receives your email address and any enabled fields. A site confirmation uses"
+" our email delivery service and temporarily stores encrypted contact "
+"details. Its link expires after two days. The local log holds a keyed email "
+"hash, consent version, time and delivery details. The default log retention "
+"is 90 days, with failed attempts kept up to seven days. Scheduled cleanup "
+"enforces retention. Spam prevention uses a daily keyed hash of the network "
+"address for a ten-minute limit. The plugin does not retain the raw IP. The "
+"site can opt in to keeping an encrypted address, saving or sharing the page "
+"path, enabling Cloudflare Turnstile, or exposing an event without e-mail or "
+"name to its tag manager. If enabled, this browser can remember a successful "
+"signup for 30 days to hide related promotions. You can clear it in your "
+"browser’s site data settings. Privacy Tools cover records held by this site."
+" Contact our site to ask about data held by the configured services."
+msgstr ""
+"Gdy wysyłasz formularz zapisu, wybrany przez nas serwis mailingowy lub "
+"webhook otrzymuje Twój adres e-mail i dane z włączonych pól. Jeśli witryna "
+"prosi o potwierdzenie, korzysta z naszej usługi wysyłki poczty i tymczasowo "
+"przechowuje zaszyfrowane dane kontaktowe. Odnośnik wygasa po dwóch dniach. "
+"Lokalny dziennik zawiera skrót adresu e-mail utworzony z użyciem klucza, "
+"wersję zgody, czas i szczegóły przekazania danych. Domyślnie przechowujemy "
+"wpisy przez 90 dni, a nieudane próby przez maksymalnie siedem dni. "
+"Zaplanowane czyszczenie usuwa dane po tym czasie. Aby ograniczyć liczbę prób"
+" w ciągu dziesięciu minut, ochrona przed spamem wykorzystuje skrót adresu "
+"sieciowego utworzony z użyciem codziennie zmienianego klucza. Wtyczka nie "
+"zachowuje adresu IP w oryginalnej postaci. Witryna może opcjonalnie "
+"przechowywać zaszyfrowany adres e-mail, zapisywać lub udostępniać ścieżkę "
+"strony, włączyć Cloudflare Turnstile albo przekazywać do menedżera tagów "
+"zdarzenie bez adresu e-mail i imienia. Jeśli ta funkcja jest włączona, "
+"przeglądarka może zapamiętać udany zapis przez 30 dni, aby ukryć powiązane "
+"promocje. Możesz usunąć tę informację w ustawieniach danych witryny w "
+"przeglądarce. Narzędzia prywatności obejmują dane przechowywane przez tę "
+"witrynę. Jeśli masz pytania o dane przechowywane przez skonfigurowane "
+"usługi, skontaktuj się z nami."
+
+#: includes/class-privacy.php:74
+msgid "Submitted at (UTC)"
+msgstr "Data wysłania (UTC)"
+
+#: includes/class-privacy.php:82
+msgid "Page"
+msgstr "Strona"
+
+#: includes/class-privacy.php:86
+msgid "Accepted consent statements"
+msgstr "Zaakceptowane zgody"
+
+#: includes/class-privacy.php:123
+msgid ""
+"Tickloom Signups could not verify removal of local records. Check the data "
+"key and database, then retry."
+msgstr ""
+"Tickloom Signups nie może potwierdzić usunięcia lokalnych wpisów. Sprawdź "
+"klucz danych i bazę danych, a następnie spróbuj ponownie."
+
+#: includes/class-privacy.php:135
+msgid ""
+"Some Tickloom Signups records could not be removed. Check the database, then"
+" retry."
+msgstr ""
+"Nie udało się usunąć części wpisów Tickloom Signups. Sprawdź bazę danych i "
+"spróbuj ponownie."
+
+#: includes/class-secrets.php:75
+msgid ""
+"Configure a secure Signups data key in wp-config.php before storing "
+"credentials or accepting signups."
+msgstr ""
+"Zanim zapiszesz dane dostępowe lub zaczniesz przyjmować zapisy, ustaw "
+"bezpieczny klucz danych Signups w wp-config.php."
+
+#: includes/class-secrets.php:90
+msgid "This host needs the PHP sodium extension to store encrypted data."
+msgstr ""
+"Do przechowywania zaszyfrowanych danych na tym serwerze potrzebne jest "
+"rozszerzenie sodium dla PHP."
+
+#: includes/class-sendy.php:27
+msgid "Sendy installation URL"
+msgstr "Adres URL instalacji Sendy"
+
+#: includes/class-sendy.php:29
+msgid "Brand ID for loading lists (optional)"
+msgstr "Identyfikator marki do wczytywania list (opcjonalnie)"
+
+#: includes/class-storage.php:38
+msgid "Activate Tickloom Signups separately on each site."
+msgstr "Włącz Tickloom Signups osobno w każdej witrynie."
+
+#: includes/class-storage.php:225
+msgid "The consent record could not be saved."
+msgstr "Nie udało się zapisać zgody."
+
+#: includes/class-storage.php:375
+msgid " (required)"
+msgstr " (wymagane)"
+
+#: includes/class-storage.php:375
+msgid " (optional)"
+msgstr " (opcjonalne)"
+
+#: includes/class-submit.php:123
+msgid "Enter a valid email address."
+msgstr "Podaj prawidłowy adres e-mail."
+
+#: includes/class-submit.php:124
+msgid "Enter your first name."
+msgstr "Podaj imię."
+
+#: includes/class-submit.php:125
+msgid "Check each required consent to continue."
+msgstr "Aby kontynuować, zaznacz wszystkie wymagane zgody."
+
+#: includes/class-submit.php:126
+msgid "Refresh the page and try again. This form may have changed."
+msgstr "Odśwież stronę i spróbuj ponownie. Formularz mógł się zmienić."
+
+#: includes/class-submit.php:127
+msgid "Too many attempts. Try again later."
+msgstr "Zbyt wiele prób. Spróbuj ponownie później."
+
+#: includes/class-submit.php:129
+msgid "Your request is still being processed. Try again shortly."
+msgstr ""
+"Twoje zgłoszenie jest w trakcie przetwarzania. Spróbuj ponownie za chwilę."
+
+#: includes/class-submit.php:130
+msgid "Please wait a moment and try again."
+msgstr "Poczekaj chwilę i spróbuj ponownie."
+
+#: includes/class-submit.php:365
+msgid "A Tickloom signup was received"
+msgstr "Otrzymano zgłoszenie w Tickloom"
+
+#. translators: %d: form ID.
+#: includes/class-submit.php:368
+#, php-format
+msgid ""
+"A signup was received for form #%d. Open Tickloom Signups in WordPress for "
+"delivery details."
+msgstr ""
+"Otrzymano zgłoszenie z formularza nr %d. Otwórz Tickloom Signups w "
+"WordPressie, aby sprawdzić szczegóły przekazania."
+
+#: includes/class-submit.php:378
+msgid "This action requires a form submission."
+msgstr "Ta akcja wymaga wysłania formularza."
+
+#: includes/class-webhook.php:22
+msgid "Webhook"
+msgstr "Webhook"
+
+#: includes/class-webhook.php:26
+msgid "HTTPS webhook URL"
+msgstr "Adres URL webhooka z protokołem HTTPS"
+
+#: assets/block.js:11
+msgid "Tickloom Signup Form"
+msgstr "Formularz zapisu Tickloom"
+
+#: assets/block.js:18
+msgid "Choose a form"
+msgstr "Wybierz formularz"
+
+#: assets/block.js:21
+msgid "Previously selected form"
+msgstr "Poprzednio wybrany formularz"
+
+#: assets/block.js:29
+msgid "Select a published form. Preview the page to try the form."
+msgstr ""
+"Wybierz opublikowany formularz. Otwórz podgląd strony, aby go wypróbować."
+
+#: blocks/signup/block.json
+msgctxt "block title"
+msgid "Tickloom Signup Form"
+msgstr "Formularz zapisu Tickloom"
+
+#: blocks/signup/block.json
+msgctxt "block description"
+msgid "Show a published Tickloom Signups form."
+msgstr "Wyświetl opublikowany formularz Tickloom Signups."

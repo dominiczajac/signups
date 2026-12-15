@@ -1,0 +1,30 @@
+{
+  "translation-revision-date": "2026-12-15 15:00+0000",
+  "generator": "Tickloom",
+  "source": "assets/block.js",
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "lang": "pl_PL",
+        "plural-forms": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);",
+        "domain": "messages"
+      },
+      "Signup form": [
+        "Formularz zapisu"
+      ],
+      "Tickloom Signup Form": [
+        "Formularz zapisu Tickloom"
+      ],
+      "Choose a form": [
+        "Wybierz formularz"
+      ],
+      "Previously selected form": [
+        "Poprzednio wybrany formularz"
+      ],
+      "Select a published form. Preview the page to try the form.": [
+        "Wybierz opublikowany formularz. Otwórz podgląd strony, aby go wypróbować."
+      ]
+    }
+  }
+}
